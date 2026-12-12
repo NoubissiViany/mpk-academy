@@ -143,7 +143,11 @@ describe("ResultsView", () => {
   it("hides plan recommendations from paid users", async () => {
     const initialState = {
       ...demoState,
-      planAccess: { ...demoState.planAccess!, planId: "essential" },
+      planAccess: {
+        ...demoState.planAccess!,
+        planId: "essential",
+        accessUntil: null,
+      },
     } satisfies AppState;
 
     render(
@@ -155,6 +159,9 @@ describe("ResultsView", () => {
     expect(
       await screen.findByRole("heading", { name: "Your French Assessment" }),
     ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Explore my dashboard" }),
+    ).toHaveAttribute("href", "/dashboard");
     expect(
       screen.getByRole("link", { name: "Go to dashboard" }),
     ).toHaveAttribute("href", "/dashboard");
@@ -320,6 +327,29 @@ describe("ResultsView during the closed beta", () => {
     ).toBeNull();
   });
 
+  it("directs expired access to activation and keeps the results readable", () => {
+    render(
+      <AppProvider
+        initialState={{
+          ...demoState,
+          planAccess: {
+            ...demoState.planAccess!,
+            accessUntil: "2020-01-01T00:00:00Z",
+          },
+        }}
+      >
+        <ResultsView />
+      </AppProvider>,
+    );
+    expect(screen.queryByRole("link", { name: /dashboard/i })).toBeNull();
+    expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
+      "href",
+      "#continue",
+    );
+    expect(
+      screen.getByRole("link", { name: /Activate beta access/ }),
+    ).toHaveAttribute("href", "/beta");
+  });
   it("sends a signed-in learner without access to beta activation", async () => {
     render(
       <AppProvider initialState={{ ...demoState, planAccess: null }}>

@@ -13,6 +13,7 @@ import {
   isBetaMode,
   recommendedPaidPlanId,
 } from "@/config/product";
+import { getOnboardingStage } from "@/lib/domain/onboarding";
 import { useI18n } from "@/i18n/client";
 import {
   itemEvidence,
@@ -110,7 +111,8 @@ export function ResultsView() {
   const experience = intake?.frenchExperience
     ? t.diagnostic.intake.experience[intake.frenchExperience]
     : undefined;
-  const hasAccess = Boolean(state.user && state.planAccess);
+  const hasAccess = getOnboardingStage(state) === "complete";
+  const chooseExam = state.user?.goal.exam === "Not sure yet";
   const readinessCopy = t.dashboard.readiness;
   const comparedTarget = target ?? "NCLC 7";
   const goalAccuracy = targetAccuracy[comparedTarget];
@@ -153,6 +155,33 @@ export function ResultsView() {
           </div>
         )}
       </header>
+
+      {hasAccess ? (
+        <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-xl font-bold">{copy.nextTitle}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              {chooseExam ? copy.nextChoose : copy.nextBody}
+            </p>
+          </div>
+          <Button asChild className="h-auto shrink-0 py-3">
+            <Link href="/dashboard">
+              {copy.explore}
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+            </Link>
+          </Button>
+        </section>
+      ) : (
+        <p className="mx-auto mt-5 max-w-2xl text-center text-sm leading-6 text-muted-foreground">
+          {copy.access}{" "}
+          <Link
+            href="#continue"
+            className="font-bold text-primary underline underline-offset-4"
+          >
+            {t.common.continue}
+          </Link>
+        </p>
+      )}
 
       <Card className="mt-8 border-primary/20">
         <CardContent className="pt-6 sm:p-9">
@@ -268,10 +297,14 @@ export function ResultsView() {
             </Link>
           </Button>
         </div>
-      ) : isBetaMode() ? (
-        <BetaContinueCard state={state} t={t.beta.results} />
       ) : (
-        <PlanRecommendation state={state} t={t} />
+        <div id="continue" className="scroll-mt-20">
+          {isBetaMode() ? (
+            <BetaContinueCard state={state} t={t.beta.results} />
+          ) : (
+            <PlanRecommendation state={state} t={t} />
+          )}
+        </div>
       )}
 
       <div className="mt-6 flex flex-col items-center">

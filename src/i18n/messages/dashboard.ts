@@ -1,4 +1,33 @@
 const en = {
+  guide: {
+    label: "Dashboard guide",
+    start: "Start here",
+    hide: "Hide guide",
+    show: "Show dashboard guide",
+    explore: "Where can I find lessons, feedback and exam tools?",
+    review:
+      "Start with questions you missed. Try them again, then check the explanation before you move on.",
+    practice:
+      "Try one short practice session. Read the explanations, then come back here for your next step.",
+    lesson: (title: string) =>
+      `Your next lesson is “${title}”. Finish it, then come back here for your next step.`,
+    learn:
+      "Want to understand a topic? Pick a lesson and work through its examples.",
+    practiceHelp:
+      "Want to build a skill? Choose reading, listening, writing or speaking for a short session.",
+    mistakes:
+      "Which answers need another look? Revisit errors and practise questions due for review.",
+    exam: "Ready to try exam conditions? Choose a timed mock exam.",
+    progress:
+      "How are you doing? Review your practice scores and completed activities. MPK scores are practice estimates.",
+    settings:
+      "Need to change exams? Update your exam, target, date and reminders here.",
+    feedback: "Where is my feedback?",
+    feedbackBody:
+      "Open a writing or speaking activity in Practice for the self-review criteria.",
+    history: "If you requested feedback, check your history.",
+    results: "Revisit my assessment results",
+  },
   loading: "Loading dashboard",
   eyebrow: "Dashboard",
   welcome: (name: string) => `Welcome, ${name}`,
@@ -112,6 +141,36 @@ const en = {
 };
 
 const fr: typeof en = {
+  guide: {
+    label: "Guide du tableau de bord",
+    start: "Commencez ici",
+    hide: "Masquer le guide",
+    show: "Afficher le guide du tableau de bord",
+    explore:
+      "Où trouver les leçons, les retours et les outils de préparation ?",
+    review:
+      "Reprenez les questions qui vous ont posé problème. Réessayez, puis consultez les explications.",
+    practice:
+      "Faites une courte séance. Lisez les explications, puis revenez ici pour découvrir la suite.",
+    lesson: (title: string) =>
+      `Votre prochaine leçon est « ${title} ». Terminez-la, puis revenez ici pour la suite.`,
+    learn:
+      "Une notion à éclaircir ? Choisissez une leçon et étudiez ses exemples.",
+    practiceHelp:
+      "Quelle compétence travailler ? Choisissez la compréhension ou l’expression, à l’écrit ou à l’oral.",
+    mistakes:
+      "Quelles réponses revoir ? Retrouvez vos erreurs et les questions à réviser.",
+    exam: "Envie de vous mettre en situation ? Choisissez un examen blanc chronométré.",
+    progress:
+      "Où en êtes-vous ? Consultez vos résultats et vos activités terminées. Les scores MPK sont des estimations à titre indicatif.",
+    settings:
+      "Vous changez d’examen ? Modifiez votre examen, votre objectif, la date et vos rappels.",
+    feedback: "Où retrouver mes retours ?",
+    feedbackBody:
+      "Dans Pratiquer, ouvrez une activité d’expression écrite ou orale pour consulter la grille d’autoévaluation.",
+    history: "Si vous avez demandé un retour, consultez votre historique.",
+    results: "Revoir mes résultats d’évaluation",
+  },
   loading: "Chargement du tableau de bord",
   eyebrow: "Tableau de bord",
   welcome: (name: string) => `Bienvenue, ${name}`,

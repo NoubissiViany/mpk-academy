@@ -7,6 +7,7 @@ import { Wordmark } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/components/providers/app-provider";
 import { isBetaMode } from "@/config/product";
+import { getOnboardingStage } from "@/lib/domain/onboarding";
 import { useI18n } from "@/i18n/client";
 
 export function PublicHeader() {
@@ -19,9 +20,15 @@ export function PublicHeader() {
     { href: "/#how-it-works", label: nav.how },
     ...(isBetaMode() ? [] : [{ href: "/pricing", label: nav.pricing }]),
   ];
-  const account = state.user
+  const ready = getOnboardingStage(state) === "complete";
+  const primary = ready
     ? { href: "/dashboard", label: nav.dashboard }
-    : { href: "/login", label: nav.signIn };
+    : { href: "/diagnostic", label: nav.startAssessment };
+  const account = ready
+    ? { href: "/diagnostic", label: t.diagnostic.intro.retake }
+    : state.user
+      ? { href: "/dashboard", label: nav.dashboard }
+      : { href: "/login", label: nav.signIn };
   return (
     <header
       onClick={(event) => {
@@ -60,7 +67,7 @@ export function PublicHeader() {
             <Link href={account.href}>{account.label}</Link>
           </Button>
           <Button asChild>
-            <Link href="/diagnostic">{nav.startAssessment}</Link>
+            <Link href={primary.href}>{primary.label}</Link>
           </Button>
         </div>
         <button
@@ -97,7 +104,7 @@ export function PublicHeader() {
             <Link href={account.href}>{account.label}</Link>
           </Button>
           <Button asChild>
-            <Link href="/diagnostic">{nav.startAssessment}</Link>
+            <Link href={primary.href}>{primary.label}</Link>
           </Button>
         </nav>
       )}

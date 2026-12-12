@@ -48,7 +48,7 @@ export function ReminderPreferencesForm({
         title: "Rappels d’étude par courriel",
         enable: "Recevoir des rappels d’étude",
         description:
-          "Vers 18 h dans votre fuseau horaire, au maximum trois fois par semaine et à au moins 48 heures d’intervalle. Après 30 jours d’inactivité, un seul rappel par semaine. Vous pouvez les désactiver à tout moment.",
+          "Vers 18 h dans votre fuseau horaire, au maximum trois fois par semaine et à au moins 48 heures d’intervalle. Les rappels de reprise sont prévus après 3, 7 et 14 jours d’inactivité, puis suspendus jusqu’à votre retour. Les rappels liés à votre examen et à votre programme continuent, au maximum une fois par semaine après 30 jours d’inactivité. Vous pouvez les désactiver à tout moment.",
         auto: "Détecter mon fuseau horaire lors de mes visites",
         zone: "Fuseau horaire",
         date: "Date d’examen (facultative)",
@@ -64,7 +64,7 @@ export function ReminderPreferencesForm({
         title: "Study reminder emails",
         enable: "Receive study reminders",
         description:
-          "Around 6 p.m. in your time zone, at most three times a week and at least 48 hours apart. After 30 days of inactivity, reminders drop to once a week. You can turn them off at any time.",
+          "Around 6 p.m. in your time zone, at most three times a week and at least 48 hours apart. Inactivity reminders are scheduled after 3, 7 and 14 days, then pause until you return. Exam and weekly plan reminders continue, at most once a week after 30 days of inactivity. You can turn them off at any time.",
         auto: "Detect my time zone when I visit",
         zone: "Time zone",
         date: "Exam date (optional)",

@@ -1,4 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProvider } from "@/components/providers/app-provider";
 import { demoState } from "@/test/fixtures";
@@ -97,10 +103,86 @@ describe("exam-centred dashboard", () => {
     ).toBeVisible();
     expect(screen.getByRole("link", { name: /Lesson ·/ })).toBeVisible();
     expect(
-      screen.getByRole("link", { name: /Review listening · 3 min/ }),
+      screen.getByRole("link", { name: /Start here · Review listening/ }),
+    ).toHaveAttribute("href", "/practice/session?skill=listening&review=1");
+    expect(
+      screen.getByRole("link", { name: /^Review listening · 3 min$/ }),
     ).toHaveAttribute("href", "/practice/session?skill=listening&review=1");
   });
 
+  it("remembers dismissal per account and reopens the guide", () => {
+    function mount(id: string) {
+      return render(
+        <AppProvider
+          initialState={{ ...demoState, user: { ...demoState.user!, id } }}
+        >
+          <DashboardView />
+        </AppProvider>,
+      );
+    }
+    const first = mount("first");
+    fireEvent.click(screen.getByRole("button", { name: "Hide guide" }));
+    first.unmount();
+    const second = mount("second");
+    expect(screen.getByRole("heading", { name: "Start here" })).toBeVisible();
+    second.unmount();
+    mount("first");
+    expect(screen.queryByRole("heading", { name: "Start here" })).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Show dashboard guide" }),
+    );
+    const guide = within(
+      screen.getByRole("region", { name: "Dashboard guide" }),
+    );
+    fireEvent.click(guide.getByText(/Where can I find/));
+    expect(
+      guide.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual(
+      expect.arrayContaining([
+        "/learn",
+        "/practice",
+        "/mistakes",
+        "/exam",
+        "/progress",
+        "/settings",
+        "/writing",
+        "/speaking",
+        "/diagnostic/results",
+      ]),
+    );
+  });
+
+  it("limits French guide links to accessible tools", () => {
+    render(
+      <AppProvider
+        initialState={{
+          ...demoState,
+          user: { ...demoState.user!, locale: "fr" },
+          planAccess: { ...demoState.planAccess!, planId: "essential" },
+        }}
+      >
+        <DashboardView />
+      </AppProvider>,
+    );
+    const guide = within(
+      screen.getByRole("region", { name: "Guide du tableau de bord" }),
+    );
+    fireEvent.click(guide.getByText(/Où trouver les leçons/));
+    expect(guide.getByRole("link", { name: /Apprendre/ })).toHaveAttribute(
+      "href",
+      "/learn",
+    );
+    expect(
+      guide.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual([
+      expect.stringMatching(/^\/practice\/session/),
+      "/learn",
+      "/practice",
+      "/progress",
+      "/settings",
+      "/diagnostic/results",
+    ]);
+  });
   it("measures readiness against the target and keeps a weekly rhythm", async () => {
     render(
       <AppProvider initialState={demoState}>

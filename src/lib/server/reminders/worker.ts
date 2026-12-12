@@ -156,6 +156,9 @@ export async function processStudyReminders(
         decision.kind ||
       current.hasAccess !== context.hasAccess ||
       current.hasDiagnostic !== context.hasDiagnostic ||
+      current.exam !== context.exam ||
+      current.hasLiveDraft !== context.hasLiveDraft ||
+      current.hasStudied !== context.hasStudied ||
       current.locale !== context.locale
     ) {
       const cancelled = await db.rpc("mpk_finish_reminder", {

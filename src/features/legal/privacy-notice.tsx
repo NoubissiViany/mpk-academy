@@ -35,8 +35,8 @@ function notice(locale: Locale, contact: string): Notice {
         {
           title: "Rappels d’étude",
           paragraphs: [
-            "Les rappels sont activés pour les comptes vérifiés et peuvent être désactivés dans les Paramètres, sur /email-preferences ou par le lien de désabonnement de chaque rappel. Nous utilisons votre prénom, votre langue, votre date d’examen facultative, votre plan d’étude, votre progression et votre dernière activité pour personnaliser ces courriels envoyés par Resend.",
-            "Lors de vos visites connectées, nous enregistrons au plus une fois toutes les dix minutes votre dernière présence et votre fuseau horaire, sans historique des pages consultées. Vous pouvez choisir un fuseau manuellement. Les rappels arrivent vers 18 h, au maximum trois fois sur sept jours, espacés d’au moins 48 heures. Après 30 jours d’inactivité, ils passent à un par semaine.",
+            "Les rappels sont activés pour les comptes vérifiés et peuvent être désactivés dans les Paramètres, sur /email-preferences ou par le lien de désabonnement de chaque rappel. Nous utilisons votre prénom, votre langue, votre date d’examen facultative, votre examen et votre objectif, votre plan d’étude, votre progression, la présence d’un brouillon en cours et votre dernière activité pour personnaliser ces courriels envoyés par Resend.",
+            "Lors de vos visites connectées, nous enregistrons au plus une fois toutes les dix minutes votre dernière présence et votre fuseau horaire, sans historique des pages consultées. Vous pouvez choisir un fuseau manuellement. Les rappels arrivent vers 18 h, au maximum trois fois sur sept jours, espacés d’au moins 48 heures. Les rappels de reprise sont prévus après 3, 7 et 14 jours d’inactivité, puis suspendus jusqu’à votre retour. Les rappels liés au programme et à l’examen continuent, au maximum une fois par semaine après 30 jours d’inactivité.",
             "Les journaux de livraison et événements de rappel sont supprimés après 30 jours. Les compteurs de volume sans identité sont conservés pour les quotas. Les adresses ayant fait l’objet d’un rebond ou d’une plainte restent sur une liste d’exclusion afin d’éviter de nouveaux envois ; vous pouvez nous contacter pour les faire examiner. Les préférences et la dernière activité restent associées à votre compte jusqu’à sa suppression.",
           ],
         },
@@ -113,8 +113,8 @@ function notice(locale: Locale, contact: string): Notice {
       {
         title: "Study reminders",
         paragraphs: [
-          "Reminders are enabled for verified accounts. Turn them off in Settings, at /email-preferences, or using the unsubscribe link in each reminder. We use your first name, language, optional exam date, study plan, progress and latest activity to personalize these emails sent by Resend.",
-          "During signed-in visits we record your latest presence and time zone at most once every ten minutes, without a history of pages visited. You can choose a time zone manually. Reminders arrive around 6 p.m., at most three times in seven days and at least 48 hours apart. After 30 days of inactivity, they drop to once a week.",
+          "Reminders are enabled for verified accounts. Turn them off in Settings, at /email-preferences, or using the unsubscribe link in each reminder. We use your first name, language, optional exam date, exam and target, study plan, progress, whether you have an active assessment draft and your latest activity to personalize these emails sent by Resend.",
+          "During signed-in visits we record your latest presence and time zone at most once every ten minutes, without a history of pages visited. You can choose a time zone manually. Reminders arrive around 6 p.m., at most three times in seven days and at least 48 hours apart. Inactivity reminders are scheduled after 3, 7 and 14 days, then pause until you return. Exam and weekly plan reminders continue, at most once a week after 30 days of inactivity.",
           "Reminder delivery logs and events are deleted after 30 days. Volume counters without identities are retained for quotas. Addresses with bounces or complaints remain on a suppression list to prevent further sends; contact us to have these reviewed. Preferences and your latest activity remain associated with your account until deletion.",
         ],
       },

@@ -21,6 +21,7 @@ import {
   createDiagnosticDraft,
   type DiagnosticDraft,
 } from "@/lib/domain/diagnostic-draft";
+import { PublicHeader } from "@/components/public-header";
 import { DiagnosticFlow } from "./diagnostic-flow";
 
 const mocks = vi.hoisted(() => ({
@@ -166,6 +167,33 @@ afterEach(() => {
 });
 
 describe("DiagnosticFlow", () => {
+  it("keeps a route to the dashboard beside a returning learner’s draft and retake", async () => {
+    mocks.getDraft.mockResolvedValue({ ok: true, draft: smallDraft() });
+    render(
+      <AppProvider
+        initialState={{
+          ...demoState,
+          planAccess: { ...demoState.planAccess!, accessUntil: null },
+        }}
+      >
+        <PublicHeader />
+        <DiagnosticFlow questions={shortQuestions} />
+      </AppProvider>,
+    );
+    expect(
+      await screen.findByRole("button", { name: "Continue assessment" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Retake assessment" }),
+    ).toHaveAttribute("href", "/diagnostic");
+    expect(
+      screen.queryByRole("link", { name: "Start free assessment" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    const links = screen.getAllByRole("link", { name: "Go to dashboard" });
+    expect(links).toHaveLength(3);
+    links.forEach((link) => expect(link).toHaveAttribute("href", "/dashboard"));
+  });
   it("ships questions to the browser without answer keys", () => {
     for (const question of publicQuestions)
       expect(question).not.toHaveProperty("correctAnswer");

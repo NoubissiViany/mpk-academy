@@ -1,8 +1,9 @@
 import { getStudyPlan } from "@/lib/domain/study-plan";
-import { localClock } from "./time";
+import { calendarDaysUntil, localClock } from "./time";
 import type { ReminderContext, ReminderDecision } from "./types";
 
 const hour = 3_600_000;
+const schedulerInterval = 15 * 60_000;
 export function chooseReminder(
   c: ReminderContext,
   now: Date,
@@ -84,6 +85,21 @@ export function chooseReminder(
       sessions: plan.sessionsThisWeek,
       target: plan.sessionsPerWeek,
     };
-  if (inactive >= 72 * hour) return { kind: "inactive" };
+  // Each milestone has one local delivery evening. After the final 19:45
+  // scheduler tick, the first possible window falls on the following date.
+  // Never catch up missed dates or turn a dormant account into a weekly send.
+  for (const day of [3, 7, 14] as const) {
+    if (inactive < day * 24 * hour) break;
+    const due = new Date(Date.parse(c.lastActiveAt) + day * 24 * hour);
+    const firstTick = new Date(
+      Math.ceil(+due / schedulerInterval) * schedulerInterval,
+    );
+    const tomorrow = localClock(firstTick, c.timeZone).hour >= 20;
+    if (
+      calendarDaysUntil(local.date, firstTick, c.timeZone) ===
+      (tomorrow ? 1 : 0)
+    )
+      return { kind: "inactive", day };
+  }
   return null;
 }
