@@ -33,6 +33,7 @@ import {
   emptyLearningOverview,
   type LearningOverview,
 } from "@/lib/domain/learning-overview";
+import { StartGuide } from "./start-guide";
 import { FeedbackSummaryCard } from "./feedback-summary-card";
 import { todayStepAction } from "./next-study-action";
 import { intlLocale } from "@/i18n/config";
@@ -187,6 +188,14 @@ export function DashboardView({
         title={copy.welcomeBack(name)}
         description={copy.description}
       />
+      {user && (
+        <StartGuide
+          key={user.id}
+          userId={user.id}
+          access={state.planAccess}
+          next={today.next}
+        />
+      )}
       <section
         className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-4"
         aria-label={t.ux.plan.goal}

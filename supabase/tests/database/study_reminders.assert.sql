@@ -17,6 +17,20 @@ begin
  insert into auth.users(id,email,created_at,email_confirmed_at,raw_user_meta_data) values
  (uid,'reminders@example.test',now()-interval '10 days',now()-interval '10 days','{"first_name":"Reminder","last_name":"Test"}'),
  (other_uid,'other@example.test',now()-interval '10 days',null,'{"first_name":"Other","last_name":"Test"}');
+ assert not has_function_privilege('authenticated','private.study_reminder_context(uuid)','execute');
+ update public.exam_goals set exam='TCF Canada' where user_id=other_uid;
+ insert into public.diagnostic_drafts(user_id,attempt_id,payload,revision)
+ values(other_uid,extensions.gen_random_uuid(),'{"answers":{"secret":"private draft"}}',1);
+ c:=private.study_reminder_context(other_uid);
+ assert c->>'exam'='TCF Canada' and (c->>'hasLiveDraft')::boolean and not (c->>'hasStudied')::boolean;
+ assert c::text not like '%private draft%';
+ assert not (private.study_reminder_context(uid)->>'hasLiveDraft')::boolean;
+ update public.diagnostic_drafts set expires_at=now() where user_id=other_uid;
+ assert not (private.study_reminder_context(other_uid)->>'hasLiveDraft')::boolean;
+ insert into public.practice_sessions(user_id,exam,skill,completed_at)
+ values(other_uid,'TCF Canada','reading',now()-interval '5 days');
+ assert (private.study_reminder_context(other_uid)->>'hasStudied')::boolean;
+ assert not (private.study_reminder_context(uid)->>'hasStudied')::boolean;
  assert (select enabled and time_zone='America/Toronto' from private.study_reminder_preferences where user_id=uid), 'New accounts initialized';
  perform set_config('request.jwt.claim.sub',uid::text,true);
  assert public.mpk_get_reminder_preferences()->>'enabled'='true';
@@ -102,9 +116,11 @@ begin
  update private.study_reminder_control set daily_budget=0 where id;
  assert public.mpk_claim_reminder(c,'inactive','{}',extensions.gen_random_uuid(),'other@example.test') is null, 'Controlled tests respect quota';
  update private.study_reminder_control set daily_budget=50 where id;
- claim:=public.mpk_claim_reminder(c,'inactive','{}',extensions.gen_random_uuid(),'other@example.test');
+ claim:=public.mpk_claim_reminder(c,'behind','{"tags":[{"name":"study_tip","value":"2"}]}',extensions.gen_random_uuid(),'other@example.test');
  assert claim is not null, 'Controlled test can run outside the delivery window';
  perform public.mpk_finish_reminder((claim->>'id')::uuid,(claim->>'lease')::uuid,'sent','controlled-provider');
+ assert private.study_reminder_context(other_uid)->>'lastStudyTip'='2';
+ assert private.study_reminder_context(uid)->>'lastStudyTip' is null;
  assert public.mpk_claim_reminder(private.study_reminder_context(other_uid),'inactive','{}',extensions.gen_random_uuid(),'other@example.test') is null, 'Controlled test counts toward frequency';
 end; $$;
 rollback;

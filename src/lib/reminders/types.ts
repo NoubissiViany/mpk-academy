@@ -1,4 +1,4 @@
-import type { Locale, NclcTarget } from "@/types/domain";
+import type { ExamId, Locale, NclcTarget } from "@/types/domain";
 
 export interface ReminderPreferences {
   enabled: boolean;
@@ -29,6 +29,10 @@ export interface ReminderContext {
   sessions: number;
   hasAccess: boolean;
   hasDiagnostic: boolean;
+  exam: ExamId | null;
+  hasLiveDraft: boolean;
+  hasStudied: boolean;
+  lastStudyTip: string | null;
   pastExamNotified: string | null;
   attempts: { at: string; localDate: string }[];
   pending: {
@@ -47,12 +51,11 @@ export interface ReminderContext {
     };
   } | null;
 }
-export interface ReminderDecision {
-  kind: ReminderKind;
-  daysLeft?: number;
-  sessions?: number;
-  target?: number;
-}
+export type ReminderDecision =
+  | { kind: "exam_update" }
+  | { kind: "inactive"; day: 3 | 7 | 14 }
+  | { kind: "behind"; sessions: number; target: number }
+  | { kind: "countdown"; daysLeft: number; sessions: number; target: number };
 export interface ReminderMessage {
   from: string;
   to: string[];

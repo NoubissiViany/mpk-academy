@@ -3,6 +3,7 @@
 import { WritingLength } from "@/features/writing/writing-length";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useApp } from "@/components/providers/app-provider";
@@ -29,7 +30,10 @@ import {
   diagnosticWritingRange,
   isDiagnosticWritingSample,
 } from "@/lib/domain/diagnostic-writing";
-import { applyDiagnosticResult } from "@/lib/domain/onboarding";
+import {
+  applyDiagnosticResult,
+  getOnboardingStage,
+} from "@/lib/domain/onboarding";
 import { trackFunnelStep } from "@/lib/track-funnel";
 import { guestAssessmentRepository } from "@/repositories/guest-assessment";
 import type {
@@ -383,9 +387,22 @@ function DiagnosticExperience({
         </Button>
       </div>
     );
+  const dashboardShortcut = stage === "intro" &&
+    getOnboardingStage(state) === "complete" && (
+      <div className="mx-auto mb-6 flex max-w-3xl flex-col gap-4 rounded-2xl border border-primary/20 bg-card p-5 sm:flex-row sm:items-center">
+        <p className="text-sm leading-6">{t.diagnostic.intro.returnToPlan}</p>
+        <Button asChild className="h-auto shrink-0 py-3">
+          <Link href="/dashboard">
+            {t.diagnostic.results.dashboard}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </Button>
+      </div>
+    );
   if (!draft && recovery.choices.length)
     return (
       <section className="mx-auto max-w-3xl">
+        {dashboardShortcut}
         <AssessmentSteps step={1} />
         <h1 className="text-3xl font-bold">{t.ux.draft.title}</h1>
         {recovery.choices.length > 1 && (
@@ -462,6 +479,7 @@ function DiagnosticExperience({
   if (stage === "intro")
     return (
       <div className="mx-auto max-w-3xl">
+        {dashboardShortcut}
         <AssessmentSteps step={1} />
         <header>
           <p className="eyebrow">{copy.intro.eyebrow}</p>

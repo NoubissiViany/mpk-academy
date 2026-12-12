@@ -25,7 +25,10 @@ const en = {
   intro: {
     eyebrow: "Free French assessment",
     title: "Check your French level",
-    lead: "Find out where you are today and what you should focus on next.",
+    lead: "Your assessment shows where to start. After your results, program access gives you a dashboard with daily practice, lessons and exam preparation.",
+    returnToPlan:
+      "Already assessed? Continue your preparation on your dashboard, or take the assessment again below.",
+    retake: "Retake assessment",
     body: "This quick assessment helps MPK Academy understand your strengths and weaknesses.",
     facts: (questions: number, minutes: number) => [
       `About ${minutes} minutes`,
@@ -194,6 +197,14 @@ const en = {
     strengthTitle: "Your strength",
     priorityTitle: "Your priority",
     startHere: "We recommend starting here.",
+    nextTitle: "Your assessment is complete. What’s next?",
+    nextBody:
+      "Open your dashboard for today’s practice, lessons and progress. You can come back to these results anytime.",
+    nextChoose:
+      "Choose TEF Canada or TCF Canada on your dashboard to see your daily plan.",
+    explore: "Explore my dashboard",
+    access:
+      "Your results are the first step. With access to the program, your dashboard brings together lessons, daily practice and progress.",
     dashboard: "Go to dashboard",
     recommended: "Recommended for you",
     selected: "Your selected plan",
@@ -264,7 +275,10 @@ const fr: typeof en = {
   intro: {
     eyebrow: "Évaluation de français gratuite",
     title: "Évaluez votre niveau de français",
-    lead: "Découvrez où vous en êtes aujourd’hui et sur quoi vous concentrer ensuite.",
+    lead: "L’évaluation vous indique par où commencer. Après les résultats, un accès actif vous permet de retrouver les exercices du jour, les leçons et la préparation à l’examen dans votre tableau de bord.",
+    returnToPlan:
+      "Vous avez déjà passé l’évaluation. Poursuivez votre préparation dans le tableau de bord ou refaites l’évaluation ci-dessous.",
+    retake: "Refaire l’évaluation",
     body: "Cette courte évaluation aide MPK Academy à comprendre vos forces et vos faiblesses.",
     facts: (questions: number, minutes: number) => [
       `Environ ${minutes} minutes`,
@@ -416,6 +430,14 @@ const fr: typeof en = {
     strengthTitle: "Votre force",
     priorityTitle: "Votre priorité",
     startHere: "Nous vous recommandons de commencer ici.",
+    nextTitle: "Votre évaluation est terminée. Et maintenant ?",
+    nextBody:
+      "Retrouvez les exercices du jour, vos leçons et vos progrès dans votre tableau de bord. Vous pourrez revoir ces résultats à tout moment.",
+    nextChoose:
+      "Choisissez le TEF Canada ou le TCF Canada dans votre tableau de bord pour découvrir votre programme du jour.",
+    explore: "Découvrir mon tableau de bord",
+    access:
+      "Ces résultats sont une première étape. Avec un accès au programme, vous retrouverez les leçons, les exercices du jour et vos progrès dans votre tableau de bord.",
     dashboard: "Aller au tableau de bord",
     recommended: "Recommandée pour vous",
     selected: "La formule choisie",

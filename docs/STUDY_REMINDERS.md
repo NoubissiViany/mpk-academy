@@ -10,9 +10,17 @@ Verified accounts get enabled preferences automatically, including existing acco
 
 The worker considers one message per learner between 18:00 and 20:00 local time, with a scheduler tick every 15 minutes. It waits 24 hours after signup, skips users active in the last 30 minutes, enforces 48-hour spacing, three reservations per rolling seven days, and one per local date. After 30 days of inactivity the rolling limit drops to one. A completed learning activity that local day suppresses study nudges.
 
-Priority is past exam date (one update request, then pause until the date changes), exam today (skip), exam in 1–14 days, weekly-plan deficit, then 72-hour inactivity. Missing dates generate neither countdowns nor weekly targets. Weekly counts and expected progress use UTC weeks; exam and delivery calendars use the saved time zone. Templates reuse the study-plan calculation and the same reading/listening readiness average. English/French messages follow the saved language and link to accessible setup, assessment, results or dashboard pages.
+Priority is past exam date (one update request, then pause until the date changes), exam today (skip), exam in 1–14 days, weekly-plan deficit, then an inactivity milestone. Missing dates generate neither countdowns nor weekly targets. Weekly counts and expected progress use UTC weeks; exam and delivery calendars use the saved time zone. Templates reuse the study-plan calculation and the same reading/listening readiness average. English/French messages follow the saved language and link to accessible setup, assessment, results or dashboard pages.
 
 `/email-preferences` is available before onboarding/access gates and is an exact allowed post-login return path. Settings includes the same controls. Signed unsubscribe GETs only show confirmation; POSTs opt out and cancel outstanding sends, including mailbox one-click POSTs. Re-enabling rotates the token version. A request already in flight to Resend cannot be recalled; subsequent attempts recheck consent and eligibility.
+
+## Personalized reminders
+
+Inactivity messages have one eligible local evening each, after 3, 7 and 14 elapsed days since the latest activity. If a threshold falls after the last 19:45 scheduler tick, the next evening is eligible. A skipped milestone is never backfilled. After day 14 inactivity messages pause until a new sign-in, visible visit or completed activity resets the clock. Higher-priority exam and weekly-plan alerts keep their existing eligibility and caps.
+
+The messages progress from a useful next action to discovering a feature to a low-pressure return. The worker uses the exam and NCLC goal when known, a live draft flag, diagnostic completion, access and whether the learner has completed a lesson, practice or mock. Draft text and answers stay out of the worker. A protected dashboard link brings signed-out learners through login and the existing gates to account drafts or saved results. For plan and countdown alerts the last reserved template index (the numeric `study_tip` tag) rotates the advice. Historical messages without a tag start the rotation at the first tip. Retries always send the original payload.
+
+For the December update apply `20261212000100_personalized_reminders.sql` before deploying the app. This replaces only the private context function. It retains permissions, delivery history and the sending configuration. Check English/French day 3, 7 and 14 examples with synthetic fixtures and the protected dry run before enabling delivery. Existing dormant accounts past the last evening receive no catch-up sequence.
 
 ## Delivery safety and data
 

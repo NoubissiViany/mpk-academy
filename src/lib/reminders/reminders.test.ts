@@ -31,6 +31,10 @@ export const context = (
   sessions: 0,
   hasAccess: true,
   hasDiagnostic: true,
+  exam: "TEF Canada",
+  hasLiveDraft: false,
+  hasStudied: false,
+  lastStudyTip: null,
   pastExamNotified: null,
   attempts: [],
   pending: null,
@@ -48,6 +52,56 @@ describe("reminder eligibility", () => {
       { lastActiveAt: ago(0.49) },
     ])
       expect(chooseReminder(context(changes), now)).toBeNull();
+  });
+  it("offers only the milestone evenings and starts over on a new visit", () => {
+    const learner = context({ lastActiveAt: ago(8) });
+    const after = (day: number) => new Date(+now + day * 86_400_000);
+    for (let day = 0; day <= 45; day++) {
+      expect(chooseReminder(learner, after(day))).toEqual(
+        [3, 7, 14].includes(day) ? { kind: "inactive", day } : null,
+      );
+    }
+    expect(
+      chooseReminder(
+        { ...learner, lastActiveAt: after(45).toISOString() },
+        after(48),
+      ),
+    ).toEqual({ kind: "inactive", day: 3 });
+  });
+
+  it("uses the next evening only when the threshold misses the final tick", () => {
+    const finalTick = new Date("2026-11-27T00:45:00Z");
+    const nextEvening = new Date("2026-11-27T23:00:00Z");
+    const atTick = context({ lastActiveAt: "2026-11-24T00:45:00Z" });
+    const late = context({ lastActiveAt: "2026-11-24T00:45:01Z" });
+    expect(chooseReminder(atTick, finalTick)).toEqual({
+      kind: "inactive",
+      day: 3,
+    });
+    expect(chooseReminder(atTick, nextEvening)).toBeNull();
+    expect(chooseReminder(late, finalTick)).toBeNull();
+    expect(chooseReminder(late, nextEvening)).toEqual({
+      kind: "inactive",
+      day: 3,
+    });
+    expect(
+      chooseReminder(
+        context({ lastActiveAt: "2026-11-24T05:00:00Z" }),
+        nextEvening,
+      ),
+    ).toEqual({ kind: "inactive", day: 3 });
+  });
+
+  it("does not send before 72 elapsed hours across daylight saving time", () => {
+    const c = context({
+      createdAt: "2026-01-01T00:00:00Z",
+      lastActiveAt: "2026-03-05T23:00:00Z",
+    });
+    expect(chooseReminder(c, new Date("2026-03-08T22:00:00Z"))).toBeNull();
+    expect(chooseReminder(c, new Date("2026-03-08T23:00:00Z"))).toEqual({
+      kind: "inactive",
+      day: 3,
+    });
   });
   it("uses priority and pauses after a past exam notice until the date changes", () => {
     expect(
@@ -98,6 +152,7 @@ describe("reminder eligibility", () => {
     ).toBeNull();
     expect(chooseReminder(context({ lastActiveAt: ago(72) }), now)).toEqual({
       kind: "inactive",
+      day: 3,
     });
   });
   it("enforces rolling frequency, spacing and dormant limits including uncertain sends", () => {
@@ -120,19 +175,24 @@ describe("reminder eligibility", () => {
     expect(chooseReminder(context({ attempts }), now)).toBeNull();
     expect(
       chooseReminder(
-        context({ lastActiveAt: ago(721), attempts: attempts.slice(0, 1) }),
+        context({
+          targetDate: "2026-12-01",
+          lastActiveAt: ago(721),
+          attempts: attempts.slice(0, 1),
+        }),
         now,
       ),
     ).toBeNull();
     expect(
       chooseReminder(
         context({
+          targetDate: "2026-12-01",
           lastActiveAt: ago(721),
           attempts: [{ at: ago(168), localDate: "2026-11-19" }],
         }),
         now,
       )?.kind,
-    ).toBe("inactive");
+    ).toBe("countdown");
     expect(
       chooseReminder(
         context({ attempts: [{ at: ago(49), localDate: "2026-11-26" }] }),
@@ -232,6 +292,96 @@ describe("bilingual email", () => {
     deliveryId: "test",
     beta: true,
   };
+  it.each(["en", "fr"] as const)(
+    "varies the three %s messages for every onboarding stage",
+    (locale) => {
+      for (const changes of [
+        { hasAccess: false },
+        { hasDiagnostic: false },
+        { hasDiagnostic: false, hasLiveDraft: true },
+        { exam: null },
+        { hasStudied: false },
+        { hasStudied: true },
+      ]) {
+        const messages = ([3, 7, 14] as const).map((day) =>
+          renderReminder(
+            context({ locale, ...changes }),
+            { kind: "inactive", day },
+            options,
+          ),
+        );
+        expect(new Set(messages.map((m) => m.subject)).size).toBe(3);
+        expect(new Set(messages.map((m) => m.text)).size).toBe(3);
+        for (const message of messages) {
+          expect(message.html).toContain('lang="' + locale + '"');
+          expect(message.text).toContain(
+            locale === "fr" ? "Bonjour Camille" : "Hi Camille",
+          );
+          expect(message.text).toContain("NCLC 7");
+          expect(message.text).not.toMatch(/undefined|null|not sure/);
+        }
+      }
+    },
+  );
+  it("uses account-aware links and distinguishes a first activity from a return", () => {
+    const message = (changes: Partial<ReminderContext>, beta = true) =>
+      renderReminder(
+        context(changes),
+        { kind: "inactive", day: 3 },
+        { ...options, beta },
+      );
+    expect(
+      message({ hasDiagnostic: false, hasLiveDraft: true }).text,
+    ).toContain("Open my saved assessment: https://mpkacademy.com/dashboard");
+    expect(message({ hasAccess: false }, false).text).toContain(
+      "View my results: https://mpkacademy.com/dashboard",
+    );
+    expect(message({ exam: null, target: "I'm not sure" }).text).toContain(
+      "Choose my exam",
+    );
+    expect(message({ exam: null, target: "I'm not sure" }).text).not.toContain(
+      "NCLC",
+    );
+    expect(message({ exam: "TCF Canada" }).text).toContain(
+      "TCF Canada · NCLC 7",
+    );
+    expect(message({ hasStudied: true }).subject).not.toBe(message({}).subject);
+  });
+  it("uses distinct advice when a plan reminder follows an inactivity nudge", () => {
+    for (const locale of ["en", "fr"] as const) {
+      const c = context({ locale });
+      const weekly = renderReminder(
+        c,
+        { kind: "behind", sessions: 1, target: 4 },
+        options,
+      );
+      const first = renderReminder(c, { kind: "inactive", day: 3 }, options);
+      expect(weekly.subject).not.toBe(first.subject);
+      expect(weekly.text).toContain(
+        locale === "fr" ? "programme du jour" : "today’s plan",
+      );
+      expect(weekly.text).toContain("https://mpkacademy.com/dashboard");
+    }
+  });
+  it("rotates plan advice without losing the countdown or weekly totals", () => {
+    const messages = [null, "0", "1", "2"].map((lastStudyTip) =>
+      renderReminder(
+        context({ lastStudyTip }),
+        { kind: "countdown", daysLeft: 1, sessions: 2, target: 4 },
+        options,
+      ),
+    );
+    expect(new Set(messages.map((m) => m.text)).size).toBe(3);
+    expect(messages[0].text).toEqual(messages[3].text);
+    for (const [index, message] of messages.entries()) {
+      expect(message.tags).toContainEqual({
+        name: "study_tip",
+        value: String(index % 3),
+      });
+      expect(message.subject).toContain("1 day away");
+      expect(message.text).toContain("2 of the 4");
+    }
+  });
   it("escapes names and includes HTML, plain text and one-click unsubscribe headers", () => {
     const email = renderReminder(
       context({ firstName: '<script>alert("x")</script>', locale: "fr" }),
@@ -240,7 +390,7 @@ describe("bilingual email", () => {
     );
     expect(email.html).toContain("&lt;script&gt;");
     expect(email.html).not.toContain("<script>");
-    expect(email.text).toContain("1 séance(s)");
+    expect(email.text).toContain("1 séance");
     expect(email.text).toContain("4 recommandées");
     expect(email.headers["List-Unsubscribe-Post"]).toBe(
       "List-Unsubscribe=One-Click",
@@ -250,18 +400,22 @@ describe("bilingual email", () => {
     expect(
       renderReminder(
         context({ hasAccess: false }),
-        { kind: "inactive" },
+        { kind: "inactive", day: 3 },
         options,
       ).text,
     ).toContain("https://mpkacademy.com/beta");
     expect(
       renderReminder(
         context({ hasDiagnostic: false }),
-        { kind: "inactive" },
+        { kind: "inactive", day: 3 },
         options,
       ).text,
     ).toContain("https://mpkacademy.com/diagnostic");
-    const email = renderReminder(context(), { kind: "inactive" }, options);
+    const email = renderReminder(
+      context(),
+      { kind: "inactive", day: 3 },
+      options,
+    );
     expect(email.text).not.toMatch(/recommended|days away|undefined/);
     expect(
       renderReminder(context(), { kind: "exam_update" }, options).text,
