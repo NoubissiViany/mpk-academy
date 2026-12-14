@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { AppProvider } from "@/components/providers/app-provider";
 import { getLocale, getMessages } from "@/i18n/server";
-import { getAppUrl } from "@/lib/app-url";
+import { getCanonicalSiteUrl } from "@/lib/app-url";
 import "./globals.css";
 
 const manrope = localFont({
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | MPK Academy",
     },
     description: t.metadata.description,
-    metadataBase: new URL(getAppUrl()),
+    metadataBase: new URL(getCanonicalSiteUrl()),
     openGraph: {
       title: "MPK Academy",
       description: t.metadata.ogDescription,

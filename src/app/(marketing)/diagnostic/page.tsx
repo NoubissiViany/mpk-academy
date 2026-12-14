@@ -4,7 +4,11 @@ import { getPublicDiagnosticQuestions } from "@/lib/server/content";
 
 export async function generateMetadata() {
   const t = (await getMessages()).metadata;
-  return { title: t.diagnostic, description: t.diagnosticDescription };
+  return {
+    title: t.diagnostic,
+    description: t.diagnosticDescription,
+    alternates: { canonical: "/diagnostic" },
+  };
 }
 
 export default function DiagnosticPage() {

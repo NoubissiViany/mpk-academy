@@ -15,7 +15,10 @@ import {
 } from "@/lib/server/content";
 
 export async function generateMetadata() {
-  return { title: { absolute: (await getMessages()).metadata.defaultTitle } };
+  return {
+    title: { absolute: (await getMessages()).metadata.defaultTitle },
+    alternates: { canonical: "/" },
+  };
 }
 
 export default async function HomePage() {

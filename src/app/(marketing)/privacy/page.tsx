@@ -4,7 +4,11 @@ import { getLocale, getMessages } from "@/i18n/server";
 
 export async function generateMetadata() {
   const t = (await getMessages()).metadata;
-  return { title: t.privacy, description: t.privacyDescription };
+  return {
+    title: t.privacy,
+    description: t.privacyDescription,
+    alternates: { canonical: "/privacy" },
+  };
 }
 
 export default async function PrivacyPage() {
