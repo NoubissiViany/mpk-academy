@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { isBetaMode } from "@/config/product";
 import { themeIssues } from "@/content/themes";
-import { getAppUrl } from "@/lib/app-url";
+import { getCanonicalSiteUrl } from "@/lib/app-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = getAppUrl();
+  const base = getCanonicalSiteUrl();
   const themesUpdated = new Date(`${themeIssues[0].month}-01T00:00:00Z`);
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },
@@ -18,5 +19,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       },
     })),
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.2 },
+    ...(isBetaMode() ? [] : [{ url: `${base}/pricing` }]),
   ];
 }

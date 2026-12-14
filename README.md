@@ -20,6 +20,12 @@ npm run dev
 
 Add the local values printed by `supabase status` to `.env.local`. Open `http://localhost:3000`; confirmation and recovery emails are available in local Mailpit at `http://localhost:54324`.
 
+## Sitemap
+
+Next.js generates [the XML sitemap](https://www.mpkacademy.com/sitemap.xml) from `src/app/sitemap.ts` and advertises it in [robots.txt](https://www.mpkacademy.com/robots.txt). During development, open [localhost:3000/sitemap.xml](http://localhost:3000/sitemap.xml).
+
+The sitemap lists the homepage, diagnostic, French and English themes, and privacy notice. It includes pricing only when beta mode is off. Production builds use `https://www.mpkacademy.com` for search metadata independently of the app URL used for sign-in and checkout.
+
 ## Commands
 
 ```bash
