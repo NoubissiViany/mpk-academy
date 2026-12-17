@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -30,8 +31,15 @@ type SessionProps = {
 
 export function ProductiveSession(props: SessionProps) {
   const { t } = useI18n();
+  const [attempt, setAttempt] = useState(0);
   if (!props.tasks.length) return <p>{t.common.errors.notFound}</p>;
-  return <TaskSession key={`${props.exam}:${props.skill}`} {...props} />;
+  return (
+    <TaskSession
+      key={`${props.exam}:${props.skill}:${attempt}`}
+      {...props}
+      restart={() => setAttempt((value) => value + 1)}
+    />
+  );
 }
 
 function TaskSession({
@@ -40,7 +48,8 @@ function TaskSession({
   tasks: initialTasks,
   aiFeedback,
   aiSpeaking,
-}: SessionProps) {
+  restart,
+}: SessionProps & { restart: () => void }) {
   const { t, locale } = useI18n();
   const [tasks] = useState(initialTasks);
   const [timeoutSave, setTimeoutSave] = useState<
@@ -135,7 +144,7 @@ function TaskSession({
     <label className="block">
       {copy.chooseTask}
       <select
-        className="ml-3 rounded border bg-background p-2"
+        className="mt-2 block min-h-11 w-full max-w-full rounded-lg border bg-background p-2"
         value={index}
         disabled={started !== null}
         onChange={(e) => {
@@ -153,7 +162,7 @@ function TaskSession({
     </label>
   );
   const taskCard = (
-    <div className="rounded-xl border bg-card p-6" lang="fr">
+    <div className="rounded-xl border bg-card p-4 sm:p-6" lang="fr">
       <h2 className="text-xl font-bold">{task.title}</h2>
       <p className="mt-4">{task.scenario}</p>
       <p className="mt-4">{task.instructions}</p>
@@ -272,17 +281,13 @@ function TaskSession({
           )}
           {incompleteId && (
             <Button variant="secondary" asChild>
-              <a href={`/practice/results?session=${incompleteId}`}>
+              <Link href={`/practice/results?session=${incompleteId}`}>
                 {t.writing.length.viewSaved}
-              </a>
+              </Link>
             </Button>
           )}
           {timeoutSave === "saved" && (
-            <Button asChild>
-              <a href="/practice/session?skill=writing">
-                {t.writing.length.retry}
-              </a>
-            </Button>
+            <Button onClick={restart}>{t.writing.length.retry}</Button>
           )}
         </section>
       )}

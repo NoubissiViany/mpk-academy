@@ -24,15 +24,19 @@ export async function mockSessionEvent(
   manifestId: string,
   event: unknown,
 ): Promise<
-  { ok: true; data: MockSessionPayload } | { ok: false; message: string }
+  | { ok: true; data: MockSessionPayload }
+  | { ok: false; message: string; sessionMissing?: true }
 > {
   // Messages are French: they appear inside the French-only Exam Mode screen.
   const parsed = eventSchema.safeParse(event);
-  if (
-    !parsed.success ||
-    (sessionId !== null && !z.string().uuid().safeParse(sessionId).success)
-  )
+  if (!parsed.success)
     return { ok: false, message: "Requête de session invalide." };
+  if (sessionId !== null && !z.string().uuid().safeParse(sessionId).success)
+    return {
+      ok: false,
+      message: "Identifiant de session invalide.",
+      sessionMissing: true,
+    };
   const { supabase } = await requireUserId();
   // The clip's link is signed before the play is spent, so a storage failure
   // never costs the learner their only listen.
@@ -59,6 +63,10 @@ export async function mockSessionEvent(
     p_manifest_id: manifestId,
     p_event: parsed.data,
   });
+  // The RPC also uses 42501 for access checks. Only a missing session
+  // permits a second lookup by learner and exam.
+  if (error?.code === "42501" && error.message === "Unknown session")
+    return { ok: false, message: "Session introuvable.", sessionMissing: true };
   if (error)
     return {
       ok: false,
@@ -67,7 +75,9 @@ export async function mockSessionEvent(
           ? `Une réponse n’atteint pas le minimum de ${error.details} mots. Complétez les textes avant de terminer cette section.`
           : error.code === "55000"
             ? "Audio en préparation : examen blanc complet indisponible."
-            : "Cette action est indisponible. Reprenez la session pour vérifier son état actuel.",
+            : parsed.data.type === "start" || parsed.data.type === "resume"
+              ? "La session est momentanément indisponible. Réessayez dans quelques instants."
+              : "Cette action est indisponible. Reprenez la session pour vérifier son état actuel.",
     };
   const result = data as unknown as Omit<
     MockSessionPayload,
@@ -84,6 +94,12 @@ export async function mockSessionEvent(
         result.state.itemIndex
       ],
   );
+  if (!source && result.state.status === "in_progress")
+    return {
+      ok: false,
+      message:
+        "La question n’a pas pu être chargée. Réessayez dans quelques instants.",
+    };
   const item =
     source && result.state.status !== "completed"
       ? candidateItem(source)
@@ -108,15 +124,6 @@ export async function mockSessionEvent(
     // enables replay, and the bucket key itself never reaches the browser.
     if (result.audioGranted && signedAudio) item.audio.path = signedAudio;
     else delete item.audio.path;
-    if (
-      manifest.exam === "TCF" &&
-      (!result.state.consumedAudio.includes(item.id) ||
-        serverNow < (result.state.audioUntil ?? Infinity))
-    ) {
-      item.prompt =
-        "Écoutez le document sonore. La question sera présentée après l’écoute.";
-      delete item.options;
-    }
   }
   return {
     ok: true,

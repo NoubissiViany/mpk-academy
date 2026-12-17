@@ -185,7 +185,7 @@ describe("DiagnosticFlow", () => {
     ).toBeVisible();
     expect(
       screen.getByRole("link", { name: "Retake assessment" }),
-    ).toHaveAttribute("href", "/diagnostic");
+    ).toHaveAttribute("href", "/en/diagnostic");
     expect(
       screen.queryByRole("link", { name: "Start free assessment" }),
     ).toBeNull();

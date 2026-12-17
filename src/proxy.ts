@@ -1,7 +1,14 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { pathLocale } from "@/i18n/public-path";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
+  const lang = pathLocale(request.nextUrl.pathname);
+  if (lang) {
+    const headers = new Headers(request.headers);
+    headers.set("x-mpk-locale", lang);
+    return NextResponse.next({ request: { headers } });
+  }
   return updateSession(request);
 }
 
@@ -10,6 +17,10 @@ export async function proxy(request: NextRequest) {
 // round trip, which matters on the free plans' invocation and egress budgets.
 export const config = {
   matcher: [
+    "/en/:path*",
+    "/fr/:path*",
+    "/themes/en",
+    "/themes/fr",
     "/email-preferences",
     "/dashboard/:path*",
     "/learn/:path*",

@@ -81,20 +81,30 @@ export function MockSetup() {
         title="Simulation MPK"
         description="Simulation d’entraînement indépendante, et non examen officiel."
       />
-      <p>
-        Les corrections, les explications et les modèles ne sont accessibles
-        qu’après la fin. Les sections terminées sont verrouillées. Les
-        enregistrements ne sont diffusés qu’une fois.
-      </p>
-      <p>
-        {exam === "TEF"
-          ? "Écrit A : 25 min, 80 mots minimum. Écrit B : 35 min, 200 mots minimum. Oral A : 5 min. Oral B : 10 min."
-          : "Écrit : 60 min partagées, 60–120 / 120–150 / 120–180 mots. Oral : 2 min / 5 min 30 (dont 2 min de préparation) / 4 min 30."}
-      </p>
-      <p>
-        Vous pouvez revenir sur les questions de lecture dans la section en
-        cours. L’écoute progresse sans retour ni répétition.
-      </p>
+      <section lang="fr" className="rounded-2xl border bg-card p-5">
+        <h2 className="text-xl font-bold">Avant de commencer</h2>
+        <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-6">
+          <li>
+            <strong>Écoute.</strong> Vérifiez le volume de vos écouteurs. Chaque
+            enregistrement passe une seule fois, sans retour possible.
+          </li>
+          <li>
+            <strong>Lecture.</strong> Vous pouvez revoir vos réponses dans la
+            section en cours.
+          </li>
+          <li>
+            <strong>Écrit et oral.</strong>{" "}
+            {exam === "TEF"
+              ? "Écrit A : 25 min, 80 mots minimum. Écrit B : 35 min, 200 mots minimum. Oral A : 5 min. Oral B : 10 min."
+              : "Écrit : 60 min partagées, 60–120 / 120–150 / 120–180 mots. Oral : 2 min / 5 min 30 (dont 2 min de préparation) / 4 min 30."}
+          </li>
+          <li>
+            Les sections terminées sont verrouillées. Les corrections, les
+            explications et les modèles seront disponibles à la fin de la
+            simulation.
+          </li>
+        </ul>
+      </section>
       {mock.ready ? (
         <Button asChild>
           <Link href="/exam/session">Commencer la simulation</Link>

@@ -1,19 +1,26 @@
-import { getMessages } from "@/i18n/server";
+"use client";
 
-export default async function Loading() {
-  const label = (await getMessages()).common.loading;
+import { usePathname } from "next/navigation";
+import { LearningSkeleton } from "@/components/learning-skeleton";
+import { SimulationLaunch } from "@/features/exam/simulation-launch";
+import { useI18n } from "@/i18n/client";
+
+export default function Loading() {
+  const path = usePathname();
+  const { t } = useI18n();
+  if (path === "/dashboard")
+    return <LearningSkeleton variant="dashboard" label={t.dashboard.loading} />;
+  if (path === "/exam/session") return <SimulationLaunch />;
   return (
-    <div className="container-page py-14" aria-label={label} aria-busy="true">
-      <div className="h-4 w-32 animate-pulse rounded bg-muted" />
-      <div className="mt-4 h-10 max-w-xl animate-pulse rounded bg-muted" />
-      <div className="mt-9 grid gap-5 md:grid-cols-3">
-        {[1, 2, 3].map((item) => (
-          <div
-            key={item}
-            className="h-44 animate-pulse rounded-2xl border bg-card"
-          />
-        ))}
-      </div>
-    </div>
+    <LearningSkeleton
+      variant={
+        path.endsWith("/results")
+          ? "results"
+          : path === "/practice/session"
+            ? "assessment"
+            : "overview"
+      }
+      label={t.common.loading}
+    />
   );
 }

@@ -1,8 +1,8 @@
 const en = {
   hero: {
     badge: "French for Canadian immigration",
-    titleStart: "Prepare for TEF/TCF with a plan built around ",
-    titleHighlight: "your weakest skill.",
+    titleStart: "Prepare for TEF Canada or TCF Canada. ",
+    titleHighlight: "Start with your weakest skill.",
     lead: "Learn with explanations in English or French, strengthen the skills holding you back, then practise in a French-first exam environment.",
     primary: "Start free assessment",
     secondary: "How it works",
@@ -151,8 +151,8 @@ const en = {
 const fr: typeof en = {
   hero: {
     badge: "Le français pour l’immigration au Canada",
-    titleStart: "Préparez le TEF/TCF avec un plan centré sur ",
-    titleHighlight: "votre compétence la plus faible.",
+    titleStart: "Préparez le TEF Canada ou le TCF Canada. ",
+    titleHighlight: "Ciblez vos points faibles.",
     lead: "Apprenez avec des explications en français ou en anglais, renforcez les compétences qui vous freinent, puis entraînez-vous dans un environnement d’examen en français.",
     primary: "Commencer l’évaluation gratuite",
     secondary: "Fonctionnement",

@@ -9,7 +9,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
-import { toast } from "sonner";
+
 import {
   requestWritingFeedbackAction,
   setAiFeedbackConsentAction,
@@ -25,12 +25,18 @@ export function AiConsent({ onAccepted }: { onAccepted?: () => void }) {
   const { setState } = useApp();
   const copy = t.writing.consent;
   const [agreed, setAgreed] = useState(false);
+  const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const accept = async () => {
+    setError(undefined);
     setSaving(true);
-    const result = await setAiFeedbackConsentAction(true);
+    const result = await setAiFeedbackConsentAction(true).catch(() => null);
     setSaving(false);
-    if (!result.ok) return toast.error(result.message);
+    if (!result) {
+      setError(t.common.errors.unavailable);
+      return;
+    }
+    if (!result.ok) return setError(result.message);
     setState((current) =>
       current.user
         ? {
@@ -64,6 +70,14 @@ export function AiConsent({ onAccepted }: { onAccepted?: () => void }) {
         />
         {copy.agree}
       </label>
+      {error && (
+        <p
+          role="alert"
+          className="text-sm text-danger [overflow-wrap:anywhere]"
+        >
+          {error}
+        </p>
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <Button disabled={!agreed || saving} onClick={accept}>
           {saving ? t.common.saving : copy.confirm}
@@ -106,12 +120,14 @@ export function RequestAiFeedback({
   const router = useRouter();
   const copy = t.writing.cta;
   const [clientKey] = useState(() => crypto.randomUUID());
+  const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
   const consented =
     state.user?.aiFeedbackConsent?.version === aiFeedbackNoticeVersion;
 
   const send = async () => {
     if (!canSubmitWriting(text, range)) return;
+    setError(undefined);
     setSending(true);
     const result = await requestWritingFeedbackAction({
       taskId,
@@ -119,10 +135,15 @@ export function RequestAiFeedback({
       clientKey,
       parentId: parentId ?? null,
       practice,
-    });
+    }).catch(() => null);
+    if (!result) {
+      setSending(false);
+      setError(t.common.errors.unavailable);
+      return;
+    }
     if (!result.ok) {
       setSending(false);
-      return toast.error(
+      return setError(
         result.reference
           ? t.common.errorReference(result.message, result.reference)
           : result.message,
@@ -149,6 +170,14 @@ export function RequestAiFeedback({
         </div>
       )}
       <WritingLength text={text} range={range} />
+      {error && (
+        <p
+          role="alert"
+          className="text-sm text-danger [overflow-wrap:anywhere]"
+        >
+          {error}
+        </p>
+      )}
       {consented ? (
         <Button
           disabled={disabled || sending || !canSubmitWriting(text, range)}

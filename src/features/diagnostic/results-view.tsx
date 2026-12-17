@@ -1,4 +1,5 @@
 "use client";
+import { LearningSkeleton } from "@/components/learning-skeleton";
 
 import Link from "next/link";
 import { ArrowRight, Check, KeyRound, Sparkles, Target } from "lucide-react";
@@ -36,7 +37,7 @@ function BetaContinueCard({
   return (
     <Card className="mt-8 overflow-hidden border-primary ring-1 ring-primary">
       <CardContent className="grid gap-7 p-0 md:grid-cols-[1.35fr_.65fr]">
-        <div className="p-7 sm:p-9">
+        <div className="p-4 sm:p-9">
           <Badge className="gap-1.5">
             <KeyRound className="size-3.5" aria-hidden="true" />
             {t.eyebrow}
@@ -46,7 +47,7 @@ function BetaContinueCard({
             {signedIn ? t.activateCopy : t.guestCopy}
           </p>
         </div>
-        <div className="flex flex-col justify-center bg-primary/5 p-7 sm:p-9">
+        <div className="flex flex-col justify-center bg-primary/5 p-4 sm:p-9">
           <Button asChild size="lg" className="w-full lg:text-nowrap">
             <Link href={signedIn ? "/beta" : "/register"}>
               {signedIn ? t.activate : t.createAccount}
@@ -72,14 +73,8 @@ export function ResultsView() {
   const copy = t.diagnostic.results;
   const result = state.diagnosticResult;
 
-  if (!hydrated) {
-    return (
-      <div
-        className="mx-auto h-96 max-w-4xl animate-pulse rounded-2xl bg-muted"
-        aria-label={copy.loading}
-      />
-    );
-  }
+  if (!hydrated)
+    return <LearningSkeleton variant="results" label={copy.loading} />;
 
   if (!result) {
     return (
@@ -199,6 +194,9 @@ export function ResultsView() {
             <Badge>{readinessCopy.evidence[evidence]}</Badge>
           </div>
           <p className="mt-5 leading-7">{levelContent.summary}</p>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            {copy.disclaimer}
+          </p>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             {copy.intakeSummary(goal, target, experience)}
           </p>
@@ -216,7 +214,7 @@ export function ResultsView() {
                 <p key={row.label}>{row.pending}</p>
               ) : (
                 <div key={row.label}>
-                  <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span className="font-medium">{row.label}</span>
                     <span className="text-muted-foreground">
                       {row.value}% ·{" "}
@@ -306,12 +304,6 @@ export function ResultsView() {
           )}
         </div>
       )}
-
-      <div className="mt-6 flex flex-col items-center">
-        <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
-          {copy.disclaimer}
-        </p>
-      </div>
     </div>
   );
 }
@@ -338,7 +330,7 @@ function PlanRecommendation({ state, t }: { state: AppState; t: Messages }) {
       aria-label={copy.planLabel(kind, checkoutPlan.name)}
     >
       <CardContent className="grid gap-7 p-0 md:grid-cols-[1.35fr_.65fr]">
-        <div className="p-7 sm:p-9">
+        <div className="p-4 sm:p-9">
           <Badge className="gap-1.5">
             <Sparkles className="size-3.5" aria-hidden="true" />
             {kind}
@@ -356,7 +348,7 @@ function PlanRecommendation({ state, t }: { state: AppState; t: Messages }) {
           )}
           <p className="mt-4 font-semibold">{checkoutPlan.purpose}</p>
         </div>
-        <div className="flex flex-col justify-center bg-primary/5 p-7 sm:p-9">
+        <div className="flex flex-col justify-center bg-primary/5 p-4 sm:p-9">
           <p className="text-4xl font-black">{formatPlanPrice(checkoutPlan)}</p>
           <p className="mt-2 text-sm text-muted-foreground">
             {checkoutPlan.paymentModel} · {checkoutPlan.access}

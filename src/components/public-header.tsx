@@ -8,24 +8,28 @@ import { Button } from "@/components/ui/button";
 import { useApp } from "@/components/providers/app-provider";
 import { isBetaMode } from "@/config/product";
 import { getOnboardingStage } from "@/lib/domain/onboarding";
+import { publicPath } from "@/i18n/public-path";
 import { useI18n } from "@/i18n/client";
 
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const { state } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const nav = t.common.nav;
   const links = [
-    { href: "/#how-it-works", label: nav.how },
+    { href: publicPath(locale) + "#how-it-works", label: nav.how },
     ...(isBetaMode() ? [] : [{ href: "/pricing", label: nav.pricing }]),
   ];
   const ready = getOnboardingStage(state) === "complete";
   const primary = ready
     ? { href: "/dashboard", label: nav.dashboard }
-    : { href: "/diagnostic", label: nav.startAssessment };
+    : { href: publicPath(locale, "diagnostic"), label: nav.startAssessment };
   const account = ready
-    ? { href: "/diagnostic", label: t.diagnostic.intro.retake }
+    ? {
+        href: publicPath(locale, "diagnostic"),
+        label: t.diagnostic.intro.retake,
+      }
     : state.user
       ? { href: "/dashboard", label: nav.dashboard }
       : { href: "/login", label: nav.signIn };
@@ -46,7 +50,7 @@ export function PublicHeader() {
       className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-xl"
     >
       <div className="container-page flex h-16 items-center justify-between">
-        <Wordmark />
+        <Wordmark href={publicPath(locale)} />
         <nav
           className="hidden items-center gap-7 lg:flex"
           aria-label={nav.main}
@@ -83,7 +87,7 @@ export function PublicHeader() {
       </div>
       {open && (
         <nav
-          className="container-page flex flex-col gap-2 border-t py-4 lg:hidden"
+          className="container-page flex max-h-[calc(100dvh-4rem)] flex-col gap-2 overflow-y-auto border-t py-4 lg:hidden"
           id="public-mobile-navigation"
           aria-label={nav.mobile}
         >

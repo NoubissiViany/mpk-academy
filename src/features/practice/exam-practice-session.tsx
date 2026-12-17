@@ -153,7 +153,7 @@ export function ExamPracticeSession({
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-7 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-7">
         <ModeBadge mode="practice" />
         <span className="text-sm font-semibold">{exam}</span>
       </div>
@@ -180,7 +180,7 @@ export function ExamPracticeSession({
       />
       <div
         ref={questionContainer}
-        className="mt-7 rounded-2xl border border-practice/20 bg-card p-5 sm:p-8"
+        className="mt-3 rounded-2xl border border-practice/20 bg-card p-3 sm:mt-7 sm:p-8"
       >
         {isReview && (
           <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -213,7 +213,7 @@ export function ExamPracticeSession({
           {error}
         </p>
       )}
-      <div className="mt-6 flex justify-between">
+      <div className="mt-4 flex flex-col-reverse gap-2 sm:mt-6 sm:flex-row sm:justify-between">
         <Button
           variant="ghost"
           disabled={index === 0 || checking || saving}

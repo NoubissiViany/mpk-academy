@@ -1,4 +1,5 @@
 "use client";
+import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { LogOut, Menu, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -39,6 +40,15 @@ export function AppShell({
   const copy = t.account.shell;
   const resolvedState = hydrated && state.user ? state : initialState;
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    function closeOnDesktop() {
+      if (desktop.matches) setOpen(false);
+    }
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [open]);
   const [loggingOut, setLoggingOut] = useState(false);
   useEffect(() => {
     replaceState(initialState);
@@ -192,39 +202,50 @@ export function AppShell({
   });
   return (
     <div className="min-h-screen bg-background">
+      <a className="skip-link" href="#main">
+        {t.common.skip}
+      </a>
       <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r bg-card px-4 pb-5 lg:flex">
         {sidebar}
       </aside>
-      {open && (
-        <>
-          <button
-            aria-label={copy.overlay}
-            className="fixed inset-0 z-40 bg-ink/50 lg:hidden"
-            onClick={() => setOpen(false)}
-          />
-          <aside className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,90vw)] flex-col bg-card px-4 pb-5 shadow-xl lg:hidden">
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/50" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,90vw)] flex-col bg-card px-4 pb-5 shadow-xl"
+          >
+            <Dialog.Title className="sr-only">
+              {t.common.nav.mobile}
+            </Dialog.Title>
             {sidebar}
-          </aside>
-        </>
-      )}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur lg:hidden">
-        <Wordmark />
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={() => setOpen(true)}
-          aria-label={t.common.nav.openMenu}
-        >
-          <Menu />
-        </Button>
-      </header>
-      <main className="pb-20 lg:pl-64 lg:pb-0">
-        <div className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-7 sm:py-10 lg:px-10">
+          </Dialog.Content>
+        </Dialog.Portal>{" "}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur lg:hidden">
+          <Wordmark />
+          <Dialog.Trigger asChild>
+            <Button
+              size="icon"
+              variant="ghost"
+
+              aria-label={t.common.nav.openMenu}
+            >
+              <Menu />
+            </Button>
+          </Dialog.Trigger>
+        </header>
+      </Dialog.Root>
+      <main
+        id="main"
+        tabIndex={-1}
+        className="pb-[calc(5rem+env(safe-area-inset-bottom))] [overflow-wrap:anywhere] lg:pl-64 lg:pb-0"
+      >
+        <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-7 sm:py-10 lg:px-10">
           {content}
         </div>
       </main>
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card px-2 py-1.5 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card px-1 pt-1.5 pb-[calc(.375rem+env(safe-area-inset-bottom))] lg:hidden"
         style={{
           gridTemplateColumns: `repeat(${accessibleQuickNavigation.length}, minmax(0, 1fr))`,
         }}
@@ -238,8 +259,9 @@ export function AppShell({
             <Link
               href={item.href}
               key={item.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] font-semibold",
+                "flex min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1.5 text-center text-[10px] leading-3 font-semibold [overflow-wrap:anywhere]",
                 active ? "text-primary" : "text-muted-foreground",
               )}
             >

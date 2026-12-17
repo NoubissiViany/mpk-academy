@@ -65,6 +65,7 @@ export function ProductPreview() {
           />
           <div>
             <FeedbackSummaryCard
+              heading="h3"
               skill="writing"
               preview
               summary={{

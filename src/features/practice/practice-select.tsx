@@ -57,6 +57,27 @@ export function PracticeSelect({
         description={copy.description}
         action={<ModeBadge mode="practice" />}
       />
+      {personalized && recommended && (
+        <Card className="mb-5 border-practice/20 bg-practice/5">
+          <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <Target
+                className="mt-0.5 size-5 shrink-0 text-practice"
+                aria-hidden="true"
+              />
+              <div>
+                <h2 className="font-bold">{copy.recommendedTitle}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {copy.recommendedBody(t.practice.skills[recommended.skill])}
+                </p>
+              </div>
+            </div>
+            <Button asChild className="shrink-0">
+              <Link href={recommended.href}>{copy.recommendedCta}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
       <ReviewDueCard className="mb-6 border-primary/20 bg-primary/5" />
       <div className="grid gap-4 sm:grid-cols-2">
         {examSkillOrder.map((skill) => {
@@ -118,27 +139,6 @@ export function PracticeSelect({
           );
         })}
       </div>
-      {personalized && recommended && (
-        <Card className="mt-6 border-practice/20 bg-practice/5">
-          <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <Target
-                className="mt-0.5 size-5 shrink-0 text-practice"
-                aria-hidden="true"
-              />
-              <div>
-                <h2 className="font-bold">{copy.recommendedTitle}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {copy.recommendedBody(t.practice.skills[recommended.skill])}
-                </p>
-              </div>
-            </div>
-            <Button asChild className="shrink-0">
-              <Link href={recommended.href}>{copy.recommendedCta}</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
       <p className="mt-7 text-xs leading-5 text-muted-foreground">
         {overview.writing.available || overview.speaking.available
           ? t.ux.feedback.consent

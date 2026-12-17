@@ -89,7 +89,7 @@ export default async function PracticeResultsPage({
       <NextStudyAction />
       <Card className="mt-5">
         <CardContent className="flex flex-col gap-5 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {canReviewMistakes && (
               <Button asChild variant="secondary">
                 <Link href="/mistakes">

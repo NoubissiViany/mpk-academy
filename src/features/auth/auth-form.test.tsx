@@ -298,13 +298,26 @@ describe("Supabase authentication handoff", () => {
     await user.type(screen.getByLabelText("Password"), "password123");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
-    await waitFor(() =>
-      expect(mocks.toastError).toHaveBeenCalledWith(
-        expect.stringContaining("Reference: auth-profile-reference"),
-      ),
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Reference: auth-profile-reference",
     );
     expect(mocks.push).not.toHaveBeenCalled();
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("shows and hides the password without submitting", async () => {
+    render(
+      <AppProvider>
+        <AuthForm mode="login" />
+      </AppProvider>,
+    );
+    const user = userEvent.setup();
+    const input = await screen.findByLabelText("Password");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(input).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(input).toHaveAttribute("type", "password");
+    expect(mocks.signIn).not.toHaveBeenCalled();
   });
 
   it("blocks registration until the privacy notice is accepted", async () => {
@@ -340,8 +353,8 @@ describe("Supabase authentication handoff", () => {
       </AppProvider>,
     );
     await submitRegistration();
-    await waitFor(() =>
-      expect(mocks.toastError).toHaveBeenCalledWith("Registration failed"),
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Registration failed",
     );
     expect(await guestAssessmentRepository.getActive()).toEqual(guest);
   });

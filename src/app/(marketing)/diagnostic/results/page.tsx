@@ -7,7 +7,7 @@ export async function generateMetadata() {
 
 export default function DiagnosticResultsPage() {
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page py-4 [overflow-wrap:anywhere] sm:py-14">
       <ResultsView />
     </div>
   );

@@ -17,6 +17,7 @@ for file in "$root"/supabase/migrations/*.sql; do
   echo "apply $(basename "$file")"
   run -f "$file"
 done
+run -f "$root/scripts/db/check-assessment.sql"
 for file in "$root"/supabase/tests/database/*.assert.sql; do
   echo "check $(basename "$file")"
   run -f "$file"

@@ -200,6 +200,9 @@ describe("onboarding route resolution", () => {
     expect(
       resolveOnboardingDestination(demoState, "/progress?view=skills"),
     ).toBe("/progress?view=skills");
+    for (const path of ["/writing", "/speaking", "/speaking/session-1"]) {
+      expect(resolveOnboardingDestination(demoState, path)).toBe(path);
+    }
     expect(resolveOnboardingDestination(demoState, "//attacker.example")).toBe(
       "/dashboard",
     );

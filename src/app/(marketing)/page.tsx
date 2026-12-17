@@ -1,3 +1,4 @@
+import { PageSchema, publicMetadata } from "@/lib/public-metadata";
 import Link from "next/link";
 import { ArrowRight, KeyRound } from "lucide-react";
 import { PlanComparison } from "@/components/plan-comparison";
@@ -6,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { contactEmail, isBetaMode } from "@/config/product";
 import { TrackFunnelStep } from "@/components/track-funnel-step";
 import { SampleQuiz } from "@/features/marketing/sample-quiz";
-import { getMessages } from "@/i18n/server";
+import { publicPath } from "@/i18n/public-path";
+import { getLocale, getMessages } from "@/i18n/server";
 import { ProductPreview } from "@/features/marketing/product-preview";
 import { diagnosticTotalMinutes } from "@/lib/domain/diagnostic";
 import {
@@ -15,13 +17,11 @@ import {
 } from "@/lib/server/content";
 
 export async function generateMetadata() {
-  return {
-    title: { absolute: (await getMessages()).metadata.defaultTitle },
-    alternates: { canonical: "/" },
-  };
+  return publicMetadata(await getLocale(), "home");
 }
 
 export default async function HomePage() {
+  const lang = await getLocale();
   const t = await getMessages();
   const copy = t.landing;
   const diagnosticCount = getPublicDiagnosticQuestions().length;
@@ -31,7 +31,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden py-16 sm:py-24">
+      <PageSchema lang={lang} page="home" />
+      <section className="relative overflow-hidden py-9 sm:py-24">
         <div
           className="absolute -right-32 top-10 size-96 rounded-full bg-primary/10 blur-3xl"
           aria-hidden="true"
@@ -53,7 +54,7 @@ export default async function HomePage() {
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
-                <Link href="/diagnostic">
+                <Link href={publicPath(lang, "diagnostic")}>
                   {copy.hero.primary} <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -80,6 +81,22 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <nav
+        aria-label={lang === "en" ? "Exam guides" : "Guides des examens"}
+        className="container-page mb-10 grid gap-3 sm:grid-cols-2"
+      >
+        {(["tef-canada", "tcf-canada"] as const).map((exam) => (
+          <Link
+            key={exam}
+            className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-5 font-semibold text-primary hover:border-primary"
+            href={publicPath(lang, exam)}
+          >
+            {lang === "fr" ? "Guide du " : "Preparation guide for "}
+            {exam === "tef-canada" ? "TEF Canada" : "TCF Canada"}
+            <ArrowRight className="size-5 shrink-0" />
+          </Link>
+        ))}
+      </nav>
       <ProductPreview />
       <section
         id="how-it-works"
@@ -122,7 +139,9 @@ export default async function HomePage() {
                   <Link href="/register">{copy.beta.cta}</Link>
                 </Button>
                 <Button asChild size="lg" variant="secondary">
-                  <Link href="/diagnostic">{copy.hero.primary}</Link>
+                  <Link href={publicPath(lang, "diagnostic")}>
+                    {copy.hero.primary}
+                  </Link>
                 </Button>
               </div>
               <p className="mt-5 text-sm text-muted-foreground">
@@ -189,7 +208,7 @@ export default async function HomePage() {
             {copy.final.body}
           </p>
           <Button asChild size="lg" variant="secondary" className="mt-7">
-            <Link href="/diagnostic">
+            <Link href={publicPath(lang, "diagnostic")}>
               {copy.final.cta} <ArrowRight className="size-4" />
             </Link>
           </Button>

@@ -29,7 +29,7 @@ vi.mock("@/content/mock-catalog", () => ({
       exam: "TCF",
       kind: "mcq",
       skill: "listening",
-      prompt: "Question after listening",
+      prompt: "Quel est le sujet ?",
       options: [{ id: "a", label: "One" }],
       audio: {
         id: "test-audio",
@@ -62,7 +62,7 @@ beforeEach(() => {
   mocks.sign.mockResolvedValue("https://storage.test/signed/fixture.mp3");
 });
 describe("mock candidate boundary", () => {
-  it("hides TCF question, transcript and corrections before playback", async () => {
+  it("shows the TCF question and choices before playback without disclosing protected content", async () => {
     mocks.rpc.mockResolvedValue({
       data: { id, manifestId: "fixture", state, audioGranted: false },
       error: null,
@@ -70,7 +70,8 @@ describe("mock candidate boundary", () => {
     const result = await mockSessionEvent(id, "fixture", { type: "resume" });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data.item?.options).toBeUndefined();
+    expect(result.data.item?.prompt).toBe("Quel est le sujet ?");
+    expect(result.data.item?.options).toEqual([{ id: "a", label: "One" }]);
     expect(result.data.item?.audio?.path).toBeUndefined();
     expect(JSON.stringify(result)).not.toContain("SECRET");
   });
@@ -97,7 +98,8 @@ describe("mock candidate boundary", () => {
     expect(first.data.item?.audio?.path).toBe(
       "https://storage.test/signed/fixture.mp3",
     );
-    expect(first.data.item?.options).toBeUndefined();
+    expect(first.data.item?.options).toEqual([{ id: "a", label: "One" }]);
+    expect(JSON.stringify(first)).not.toContain("SECRET");
     mocks.rpc.mockResolvedValue({
       data: {
         id,
@@ -114,7 +116,7 @@ describe("mock candidate boundary", () => {
     const resumed = await mockSessionEvent(id, "fixture", { type: "resume" });
     if (!resumed.ok) throw Error("fixture failed");
     expect(resumed.data.item?.audio?.path).toBeUndefined();
-    expect(resumed.data.item?.prompt).toBe("Question after listening");
+    expect(resumed.data.item?.prompt).toBe("Quel est le sujet ?");
     expect(JSON.stringify(resumed)).not.toContain("SECRET");
   });
   it("does not grant audio for a stale play that instead advanced an expired task", async () => {
@@ -145,6 +147,39 @@ describe("mock candidate boundary", () => {
     });
     const result = await mockSessionEvent(id, "fixture", { type: "resume" });
     expect(JSON.stringify(result)).not.toContain("tcf/fixture.mp3");
+  });
+  it("identifies invalid or missing session IDs without treating access errors as stale sessions", async () => {
+    const resume = { type: "resume" };
+    expect(await mockSessionEvent("invalid", "fixture", resume)).toMatchObject({
+      ok: false,
+      sessionMissing: true,
+    });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.rpc.mockResolvedValueOnce({
+      error: { code: "42501", message: "Unknown session" },
+    });
+    expect(await mockSessionEvent(id, "fixture", resume)).toMatchObject({
+      ok: false,
+      sessionMissing: true,
+    });
+    mocks.rpc.mockResolvedValueOnce({
+      error: { code: "42501", message: "An active entitlement is required" },
+    });
+    const denied = await mockSessionEvent(id, "fixture", resume);
+    expect(denied.ok).toBe(false);
+    expect(denied).not.toHaveProperty("sessionMissing");
+  });
+  it("returns a recoverable failure when a running session has no question", async () => {
+    mocks.rpc.mockResolvedValue({
+      data: { id, manifestId: "fixture", state: { ...state, itemIndex: 99 } },
+      error: null,
+    });
+    expect(
+      await mockSessionEvent(id, "fixture", { type: "resume" }),
+    ).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("question"),
+    });
   });
   it("reports pending audio without returning a candidate", async () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { code: "55000" } });

@@ -13,6 +13,8 @@ import { messagesFor } from "@/i18n/messages";
 
 export async function getLocale(): Promise<Locale> {
   try {
+    const explicit = (await headers()).get("x-mpk-locale");
+    if (isLocale(explicit)) return explicit;
     const value = (await cookies()).get(localeCookieName)?.value;
     if (isLocale(value)) return value;
     return negotiateLocale((await headers()).get("accept-language"));

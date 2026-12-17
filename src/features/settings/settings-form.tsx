@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -47,6 +47,7 @@ export function SettingsForm() {
   const { state, replaceState } = useApp();
   const { t } = useI18n();
   const copy = t.account.settings;
+  const [saved, setSaved] = useState(false);
   const user = state.user;
   const activeExam =
     user?.goal.exam === "TCF Canada" ? "TCF Canada" : "TEF Canada";
@@ -63,6 +64,7 @@ export function SettingsForm() {
       targetDate: user?.goal.targetDate ?? "",
     },
   });
+  const { errors } = form.formState;
   useEffect(() => {
     if (user)
       form.reset({
@@ -78,40 +80,67 @@ export function SettingsForm() {
   }, [user, form]);
   const submit = async (values: Values) => {
     if (!user) return;
-    const profileResult = await updateProfileAction({
-      firstName: values.firstName,
-      lastName: values.lastName,
-      locale: values.locale,
-      assistance: values.assistance,
-    });
-    if (!profileResult.ok) {
-      toast.error(profileResult.message);
-      return;
+    setSaved(false);
+    try {
+      const profileResult = await updateProfileAction({
+        firstName: values.firstName,
+        lastName: values.lastName,
+        locale: values.locale,
+        assistance: values.assistance,
+      });
+      if (!profileResult.ok) {
+        form.setError("root", { message: profileResult.message });
+        return;
+      }
+      const goalResult = await updateExamGoalAction({
+        exam: values.exam,
+        target: values.target,
+        targetDate: values.targetDate,
+      });
+      if (!goalResult.ok) {
+        form.setError("root", { message: goalResult.message });
+        return;
+      }
+      replaceState(goalResult.snapshot);
+      setSaved(true);
+      // Server-rendered text follows the saved language.
+      if (values.locale !== user.locale) router.refresh();
+    } catch {
+      form.setError("root", { message: t.common.errors.unavailable });
     }
-    const goalResult = await updateExamGoalAction({
-      exam: values.exam,
-      target: values.target,
-      targetDate: values.targetDate,
-    });
-    if (!goalResult.ok) {
-      toast.error(goalResult.message);
-      return;
-    }
-    replaceState(goalResult.snapshot);
-    toast.success(copy.saved(values.exam));
-    // Server-rendered text follows the saved language.
-    if (values.locale !== user.locale) router.refresh();
   };
   return (
-    <form onSubmit={form.handleSubmit(submit)} className="space-y-8">
+    <form
+      onChange={() => setSaved(false)}
+      onSubmit={form.handleSubmit(submit)}
+      className="space-y-8"
+    >
       <section className="rounded-2xl border bg-card p-5 sm:p-7">
         <h2 className="text-lg font-bold">{copy.profile}</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label={copy.firstName}>
-            <Input className="mt-2" {...form.register("firstName")} />
+            <Input
+              className="mt-2"
+              aria-invalid={!!errors.firstName}
+              {...form.register("firstName")}
+            />
+            {errors.firstName && (
+              <span className="text-sm text-danger" role="alert">
+                {t.auth.validation.firstName}
+              </span>
+            )}
           </Field>
           <Field label={copy.lastName}>
-            <Input className="mt-2" {...form.register("lastName")} />
+            <Input
+              className="mt-2"
+              aria-invalid={!!errors.lastName}
+              {...form.register("lastName")}
+            />
+            {errors.lastName && (
+              <span className="text-sm text-danger" role="alert">
+                {t.auth.validation.lastName}
+              </span>
+            )}
           </Field>
           <Field label={copy.email}>
             <Input
@@ -195,6 +224,16 @@ export function SettingsForm() {
           {copy.privacyLink}
         </Link>
       </section>
+      {errors.root && (
+        <p role="alert" className="text-danger">
+          {errors.root.message}
+        </p>
+      )}
+      {saved && (
+        <p role="status" className="text-primary font-semibold">
+          {copy.saved(activeExam)}
+        </p>
+      )}
       <Button type="submit" size="lg" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? t.common.saving : t.common.save}
       </Button>

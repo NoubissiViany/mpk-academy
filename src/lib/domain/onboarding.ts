@@ -30,6 +30,8 @@ type StudentRoute =
   | "profile"
   | "progress"
   | "settings"
+  | "writing"
+  | "speaking"
   | "weaknesses";
 
 export type OnboardingDestination =
@@ -54,6 +56,8 @@ const studentRoutes = new Set<StudentRoute>([
   "profile",
   "progress",
   "settings",
+  "writing",
+  "speaking",
   "weaknesses",
 ]);
 

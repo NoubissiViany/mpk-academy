@@ -59,7 +59,7 @@ export function StartGuide({
     return feature && hasPlanFeature(access, feature);
   });
   return (
-    <section aria-label={copy.label} className="mb-5">
+    <section aria-label={copy.label} className="my-5">
       <div
         className={
           hidden
@@ -96,7 +96,7 @@ export function StartGuide({
               </p>
               <Button
                 asChild
-                className="h-auto max-w-full py-3 sm:shrink-0 sm:max-w-[48%]"
+                className="h-auto w-full py-3 sm:w-auto sm:shrink-0 sm:max-w-[48%]"
               >
                 <Link
                   href={next?.href ?? "/progress"}

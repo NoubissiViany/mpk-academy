@@ -5,10 +5,10 @@ import { Progress } from "@/components/ui/progress";
 
 export { LockedContent, ModeBadge } from "@/components/shared-client";
 
-export function Wordmark() {
+export function Wordmark({ href = "/" }: { href?: string }) {
   return (
     <Link
-      href="/"
+      href={href}
       className="inline-flex items-baseline gap-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <span className="text-xl font-black tracking-[-.04em]">MPK</span>
@@ -28,10 +28,10 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <header className="mb-5 flex flex-col justify-between gap-3 sm:mb-8 sm:flex-row sm:gap-5 sm:items-end">
       <div className="max-w-2xl">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl">
           {title}
         </h1>
         {description && (

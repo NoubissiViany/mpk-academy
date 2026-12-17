@@ -7,6 +7,7 @@ for (const locale of ["en", "fr"] as const) {
     page,
     context,
     browser,
+    isMobile,
   }) => {
     test.setTimeout(90_000);
     const t = messagesFor(locale);
@@ -29,6 +30,27 @@ for (const locale of ["en", "fr"] as const) {
       })
       .check();
     await page.getByRole("button", { name: t.diagnostic.intro.start }).click();
+    if (isMobile) {
+      const viewport = page.viewportSize()!;
+      const choices = page.locator('label:has(input[type="radio"])');
+      await expect(choices.first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [320, 360, 390, 430]) {
+        await page.setViewportSize({ ...viewport, width });
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBe(width);
+        const bounds = await choices.evaluateAll((labels) =>
+          labels.map((label) => label.getBoundingClientRect().toJSON()),
+        );
+        for (const box of bounds) {
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect(box.left).toBeGreaterThanOrEqual(0);
+          expect(box.right).toBeLessThanOrEqual(width);
+        }
+      }
+      await page.setViewportSize(viewport);
+    }
     const question = await page
       .getByRole("heading", { level: 2 })
       .textContent();

@@ -49,7 +49,7 @@ const en = {
     privacyBody:
       "Your profile and learning progress are stored securely in your account. To export or delete your data, contact us using the address in the privacy notice.",
     privacyLink: "Read the privacy notice",
-    saved: (exam: string) => `${exam} dashboard activated`,
+    saved: (exam: string) => `Changes saved for ${exam}`,
   },
   profile: {
     eyebrow: "Your account",
@@ -165,7 +165,7 @@ const fr: typeof en = {
     privacyBody:
       "Votre profil et votre progression sont stockés de façon sécurisée dans votre compte. Pour exporter ou supprimer vos données, écrivez-nous à l’adresse indiquée dans l’avis de confidentialité.",
     privacyLink: "Lire l’avis de confidentialité",
-    saved: (exam: string) => `Tableau de bord ${exam} activé`,
+    saved: (exam: string) => `Modifications enregistrées pour le ${exam}`,
   },
   profile: {
     eyebrow: "Votre compte",

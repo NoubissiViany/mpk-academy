@@ -1,23 +1,30 @@
+"use client";
 import Link from "next/link";
 import { PublicHeader } from "@/components/public-header";
 import { Wordmark } from "@/components/shared";
-import { getMessages } from "@/i18n/server";
+import { publicPath } from "@/i18n/public-path";
+import { useI18n } from "@/i18n/client";
 
-export default async function MarketingLayout({
+export default function MarketingLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const t = await getMessages();
+  const { t, locale } = useI18n();
   const footer = t.common.footer;
   return (
     <>
+      <a href="#main" className="skip-link">
+        {t.common.skip}
+      </a>
       <PublicHeader />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <footer className="mt-24 border-t border-border bg-card">
         <div className="container-page grid gap-10 py-12 sm:grid-cols-3">
           <div>
-            <Wordmark />
+            <Wordmark href={publicPath(locale)} />
             <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">
               {footer.tagline}
             </p>
@@ -35,13 +42,25 @@ export default async function MarketingLayout({
             </p>
             <div className="mt-3 flex flex-col items-start gap-2">
               <Link
-                href="/themes"
+                href={publicPath(locale, "tef-canada")}
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                TEF Canada
+              </Link>
+              <Link
+                href={publicPath(locale, "tcf-canada")}
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                TCF Canada
+              </Link>
+              <Link
+                href={publicPath(locale, "themes")}
                 className="text-sm font-semibold text-primary hover:underline"
               >
                 {t.common.nav.themes}
               </Link>
               <Link
-                href="/privacy"
+                href={publicPath(locale, "privacy")}
                 className="text-sm font-semibold text-primary hover:underline"
               >
                 {t.common.nav.privacy}

@@ -1,4 +1,5 @@
 "use client";
+import { LearningSkeleton } from "@/components/learning-skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -69,12 +70,7 @@ export function DashboardView({
       ? user.goal.exam
       : null;
   if (!hydrated)
-    return (
-      <div
-        className="h-96 animate-pulse rounded-2xl bg-muted"
-        aria-label={copy.loading}
-      />
-    );
+    return <LearningSkeleton variant="dashboard" label={copy.loading} />;
   if (!state.planAccess) {
     const priority = state.diagnosticResult
       ? t.diagnostic.skills[state.diagnosticResult.priority].label
@@ -97,7 +93,7 @@ export function DashboardView({
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               {priority ? copy.free.priority(priority) : copy.free.noResult}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button asChild>
                 <Link
                   href={
@@ -188,14 +184,6 @@ export function DashboardView({
         title={copy.welcomeBack(name)}
         description={copy.description}
       />
-      {user && (
-        <StartGuide
-          key={user.id}
-          userId={user.id}
-          access={state.planAccess}
-          next={today.next}
-        />
-      )}
       <section
         className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-4"
         aria-label={t.ux.plan.goal}
@@ -227,6 +215,14 @@ export function DashboardView({
           weekly={currentWeeklyStats(profile.weekly, now)}
         />
       </div>
+      {user && (
+        <StartGuide
+          key={user.id}
+          userId={user.id}
+          access={state.planAccess}
+          next={today.next}
+        />
+      )}
       <ReadinessSection
         overview={overview}
         exam={activeExam}
@@ -250,6 +246,7 @@ export function TodayCard({
   preview?: boolean;
 }) {
   const { t, locale } = useI18n();
+  const Heading = preview ? "h3" : "h2";
   const copy = t.dashboard.today;
   const title = (step: TodayStep) =>
     step.kind === "review"
@@ -271,21 +268,37 @@ export function TodayCard({
     <Card className="border-primary/20">
       <CardContent className="pt-6">
         <p className="eyebrow">{copy.eyebrow}</p>
-        <h2 className="mt-2 text-2xl font-bold">
+        <Heading className="mt-2 text-2xl font-bold">
           {today.next ? copy.title(today.minutes) : copy.allDone}
-        </h2>
+        </Heading>
         {!today.next && (
           <p className="mt-2 text-sm text-muted-foreground">
             {copy.allDoneBody}
           </p>
         )}
+        <Button asChild className="mt-5 w-full sm:w-auto">
+          <Link
+            href={
+              preview
+                ? `/${locale}/diagnostic`
+                : (today.next?.href ?? "/practice")
+            }
+          >
+            {preview
+              ? t.landing.hero.primary
+              : today.next
+                ? todayStepAction(today.next, t)
+                : copy.extra}
+            <ArrowRight className="size-4" />
+          </Link>
+        </Button>
         <ol className="mt-5 space-y-3">
           {today.steps.map((step, index) => (
             <li key={step.kind}>
               <Link
                 href={preview ? "#how-it-works" : step.href}
                 className={cn(
-                  "flex items-start gap-3 rounded-xl border p-4 transition-colors hover:border-primary/40",
+                  "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-1 rounded-xl border p-3 sm:flex sm:gap-3 sm:p-4 transition-colors hover:border-primary/40",
                   step.done && "bg-muted/40",
                 )}
               >
@@ -307,25 +320,13 @@ export function TodayCard({
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 text-sm font-semibold text-muted-foreground">
+                <span className="col-start-2 shrink-0 text-xs font-semibold text-muted-foreground sm:text-sm">
                   {step.done ? copy.done : copy.minutes(step.minutes)}
                 </span>
               </Link>
             </li>
           ))}
         </ol>
-        <Button asChild className="mt-6">
-          <Link
-            href={preview ? "/diagnostic" : (today.next?.href ?? "/practice")}
-          >
-            {preview
-              ? t.landing.hero.primary
-              : today.next
-                ? todayStepAction(today.next, t)
-                : copy.extra}
-            <ArrowRight className="size-4" />
-          </Link>
-        </Button>
       </CardContent>
     </Card>
   );
@@ -444,7 +445,7 @@ function ReadinessSection({
         <CardContent className="pt-6">
           {!detailed ? (
             <>
-              <div className="flex items-end justify-between gap-4 text-sm">
+              <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4 text-sm">
                 <span className="font-semibold">{copy.accuracy}</span>
                 <strong className="text-2xl">{practiceAccuracy}%</strong>
               </div>
@@ -461,7 +462,7 @@ function ReadinessSection({
             <p className="text-sm leading-6">{copy.unavailable}</p>
           ) : (
             <>
-              <div className="flex items-end justify-between gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4">
                 <span className="font-semibold">{copy.title}</span>
                 <strong className="text-3xl">{readiness.overall}%</strong>
               </div>
@@ -494,6 +495,7 @@ function ReadinessSection({
         {examSkillOrder.map((skill) =>
           skill === "writing" || skill === "speaking" ? (
             <FeedbackSummaryCard
+              heading="h4"
               key={skill}
               skill={skill}
               summary={overview[skill]}
@@ -594,7 +596,7 @@ function SkillCard({
           </>
         )}
         <Link
-          className="mt-6 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+          className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary hover:underline"
           href={`/practice/session?skill=${skill}`}
         >
           {objective ? copy.practice : copy.practiseNow}{" "}

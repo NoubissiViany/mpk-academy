@@ -431,11 +431,20 @@ describe("productive writing minimums", () => {
     expect(
       screen.queryByRole("button", { name: "Get AI feedback" }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Start a new attempt" }),
-    ).toBeVisible();
+    expect(screen.getByRole("link", { name: /saved/i })).toHaveAttribute(
+      "href",
+      "/practice/results?session=saved-draft",
+    );
     expect(
       screen.getByText(/Your draft is saved without completion credit/),
     ).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Start a new attempt" }),
+    );
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(
+      screen.getByRole("button", { name: "Start timed practice" }),
+    ).toBeEnabled();
+    expect(mocks.saveIncomplete).toHaveBeenCalledTimes(1);
   });
 });
