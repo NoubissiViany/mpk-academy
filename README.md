@@ -20,6 +20,18 @@ npm run dev
 
 Add the local values printed by `supabase status` to `.env.local`. Open `http://localhost:3000`; confirmation and recovery emails are available in local Mailpit at `http://localhost:54324`.
 
+### Check the assessment database
+
+Before releasing, check the database used by `NEXT_PUBLIC_SUPABASE_URL`. A local Next.js server can still use a hosted database. Run the read-only preflight against the matching project.
+
+```bash
+npx supabase db query --local --file scripts/db/check-assessment.sql
+# For a hosted database, verify the project reference first.
+npx supabase db query --linked --project-ref "$PROJECT_REF" --file scripts/db/check-assessment.sql
+```
+
+If the learner snapshot fails with PostgreSQL `42809`, check for a missing `practice_sessions.mode` column. The diagnostic needs the drafts, learning continuity and guided feedback migrations through `20261111000100`. Review the migration history and dry run for the intended project. Never reset a shared database to resolve a version mismatch.
+
 ## Sitemap
 
 Next.js generates [the XML sitemap](https://www.mpkacademy.com/sitemap.xml) from `src/app/sitemap.ts` and advertises it in [robots.txt](https://www.mpkacademy.com/robots.txt). During development, open [localhost:3000/sitemap.xml](http://localhost:3000/sitemap.xml).
