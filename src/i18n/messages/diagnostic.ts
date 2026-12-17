@@ -25,7 +25,7 @@ const en = {
   intro: {
     eyebrow: "Free French assessment",
     title: "Check your French level",
-    lead: "Your assessment shows where to start. After your results, program access gives you a dashboard with daily practice, lessons and exam preparation.",
+    lead: "Find out what to practise first for TEF Canada or TCF Canada. Have headphones ready for listening and leave time to write in French.",
     returnToPlan:
       "Already assessed? Continue your preparation on your dashboard, or take the assessment again below.",
     retake: "Retake assessment",
@@ -46,6 +46,8 @@ const en = {
     goalTitle: "First, tell us about your goal",
     goalBody:
       "Your answers personalize your next steps, not your assessment score.",
+    setupProgress: (count: number) =>
+      `Choose one answer in each group · ${count}/3 complete`,
     goalLegend: "What's your goal?",
     targetLegend: "What result are you aiming for?",
     experienceLegend: "How would you describe your French today?",
@@ -275,7 +277,7 @@ const fr: typeof en = {
   intro: {
     eyebrow: "Évaluation de français gratuite",
     title: "Évaluez votre niveau de français",
-    lead: "L’évaluation vous indique par où commencer. Après les résultats, un accès actif vous permet de retrouver les exercices du jour, les leçons et la préparation à l’examen dans votre tableau de bord.",
+    lead: "Découvrez quoi travailler en priorité pour le TEF Canada ou le TCF Canada. Prévoyez des écouteurs et du temps pour rédiger un texte en français.",
     returnToPlan:
       "Vous avez déjà passé l’évaluation. Poursuivez votre préparation dans le tableau de bord ou refaites l’évaluation ci-dessous.",
     retake: "Refaire l’évaluation",
@@ -296,6 +298,8 @@ const fr: typeof en = {
     goalTitle: "Parlez-nous d’abord de votre objectif",
     goalBody:
       "Vos réponses personnalisent vos prochaines étapes, pas votre résultat.",
+    setupProgress: (count: number) =>
+      `Choisissez une réponse par groupe · ${count}/3 réponses`,
     goalLegend: "Quel est votre objectif ?",
     targetLegend: "Quel résultat visez-vous ?",
     experienceLegend: "Comment décririez-vous votre français aujourd’hui ?",

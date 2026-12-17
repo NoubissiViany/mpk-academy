@@ -1,9 +1,9 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail } from "lucide-react";
+import { Eye, EyeOff, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
 import { toast } from "sonner";
@@ -88,6 +88,7 @@ export function AuthForm({
   planId?: OfferedPlanId;
   nextPath?: string;
 }) {
+  const [visible, setVisible] = useState(false);
   const router = useRouter();
   const { state, hydrated, replaceState } = useApp();
   const { t, locale } = useI18n();
@@ -223,13 +224,14 @@ export function AuthForm({
       );
       router.refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : registering
-            ? copy.createFailed
-            : copy.signInFailed,
-      );
+      form.setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : registering
+              ? copy.createFailed
+              : copy.signInFailed,
+      });
     }
   };
   const errors = form.formState.errors;
@@ -243,6 +245,7 @@ export function AuthForm({
             autoCapitalize="characters"
             spellCheck={false}
             placeholder={t.beta.codePlaceholder}
+            aria-invalid={!!errors.inviteCode}
             {...form.register("inviteCode")}
           />
           <span className="mt-1.5 block text-xs font-normal leading-5 text-muted-foreground">
@@ -256,6 +259,7 @@ export function AuthForm({
             <Input
               className="mt-2"
               autoComplete="given-name"
+              aria-invalid={!!errors.firstName}
               {...form.register("firstName")}
             />
           </Field>
@@ -263,6 +267,7 @@ export function AuthForm({
             <Input
               className="mt-2"
               autoComplete="family-name"
+              aria-invalid={!!errors.lastName}
               {...form.register("lastName")}
             />
           </Field>
@@ -273,17 +278,49 @@ export function AuthForm({
           className="mt-2"
           type="email"
           autoComplete="email"
+          aria-invalid={!!errors.email}
           {...form.register("email")}
         />
       </Field>
-      <Field label={copy.password} error={errors.password?.message}>
-        <Input
-          className="mt-2"
-          type="password"
-          autoComplete={registering ? "new-password" : "current-password"}
-          {...form.register("password")}
-        />
-      </Field>
+      <div>
+        <label className="block text-sm font-semibold" htmlFor="password">
+          {copy.password}
+        </label>
+        <div className="relative mt-2">
+          <Input
+            id="password"
+            className="pr-12"
+            type={visible ? "text" : "password"}
+            autoComplete={registering ? "new-password" : "current-password"}
+            aria-invalid={!!errors.password}
+            aria-describedby="password-help"
+            {...form.register("password")}
+          />
+          <button
+            type="button"
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-xl"
+            onClick={() => setVisible(!visible)}
+            aria-label={visible ? copy.hidePassword : copy.showPassword}
+          >
+            {visible ? (
+              <EyeOff className="size-5" />
+            ) : (
+              <Eye className="size-5" />
+            )}
+          </button>
+        </div>
+        <div id="password-help" className="mt-1 text-xs leading-5">
+          {errors.password ? (
+            <p role="alert" className="text-danger">
+              {errors.password.message}
+            </p>
+          ) : (
+            registering && (
+              <p className="text-muted-foreground">{copy.passwordHint}</p>
+            )
+          )}
+        </div>
+      </div>
       {registering && (
         <>
           <Field label={copy.locale}>
@@ -322,6 +359,7 @@ export function AuthForm({
               <input
                 type="checkbox"
                 className="mt-1 size-4 accent-primary"
+                aria-invalid={!!errors.privacyConsent}
                 {...form.register("privacyConsent")}
               />
               <span>
@@ -355,6 +393,14 @@ export function AuthForm({
           />
           <p>{copy.confirmationNotice}</p>
         </div>
+      )}
+      {errors.root && (
+        <p
+          role="alert"
+          className="rounded-xl border border-danger/40 p-3 text-sm text-danger [overflow-wrap:anywhere]"
+        >
+          {errors.root.message}
+        </p>
       )}
       <Button
         className="w-full"

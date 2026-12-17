@@ -48,6 +48,42 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-block: 5rem 6rem;
+}
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  background: var(--card);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
+.skip-link:not(:focus) {
+  transform: translateY(-150%);
+}
+:where(a, button, summary, select, input, textarea):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (max-width: 40rem) {
+  input:not([type="radio"], [type="checkbox"]),
+  textarea,
+  select {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 body {
   background: var(--background);

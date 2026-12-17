@@ -194,6 +194,9 @@ export function ResultsView() {
             <Badge>{readinessCopy.evidence[evidence]}</Badge>
           </div>
           <p className="mt-5 leading-7">{levelContent.summary}</p>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            {copy.disclaimer}
+          </p>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             {copy.intakeSummary(goal, target, experience)}
           </p>
@@ -301,12 +304,6 @@ export function ResultsView() {
           )}
         </div>
       )}
-
-      <div className="mt-6 flex flex-col items-center">
-        <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
-          {copy.disclaimer}
-        </p>
-      </div>
     </div>
   );
 }

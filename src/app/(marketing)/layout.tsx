@@ -12,8 +12,13 @@ export default async function MarketingLayout({
   const footer = t.common.footer;
   return (
     <>
+      <a href="#main" className="skip-link">
+        {t.common.skip}
+      </a>
       <PublicHeader />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <footer className="mt-24 border-t border-border bg-card">
         <div className="container-page grid gap-10 py-12 sm:grid-cols-3">
           <div>

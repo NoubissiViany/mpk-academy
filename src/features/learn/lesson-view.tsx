@@ -129,7 +129,15 @@ export function LessonView({
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">
-      <ModeBadge mode="learn" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ModeBadge mode="learn" />
+        <Link
+          href="/learn"
+          className="py-2 text-sm font-semibold text-primary hover:underline"
+        >
+          ← {t.account.shell.nav.learn}
+        </Link>
+      </div>
       <header>
         <p className="text-sm text-muted-foreground">
           {copy.duration(
@@ -196,6 +204,12 @@ export function LessonView({
                   className="mt-2 outline-none"
                   lang={locale}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="mr-2 font-bold text-primary"
+                  >
+                    {checkpointPosition + 1}/{total}
+                  </span>
                   {checkpoint.prompt}
                 </h3>
                 <fieldset className="my-5 space-y-3">
@@ -302,7 +316,7 @@ export function LessonView({
           <p className="mt-6 text-sm text-muted-foreground">{copy.answerAll}</p>
         )}
         <Button
-          className="mt-6"
+          className="mt-6 w-full sm:w-auto"
           disabled={!allAnswered || completed || saving}
           onClick={save}
         >

@@ -1,5 +1,6 @@
 const en = {
   appName: "MPK Academy",
+  skip: "Skip to content",
   continue: "Continue",
   start: "Start",
   back: "Back",
@@ -91,6 +92,7 @@ const en = {
 
 const fr: typeof en = {
   appName: "MPK Academy",
+  skip: "Aller au contenu",
   continue: "Continuer",
   start: "Commencer",
   back: "Retour",

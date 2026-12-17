@@ -80,11 +80,17 @@ function ChoiceGroup<T extends string>({
   return (
     <fieldset>
       <legend className="text-base font-bold">{legend}</legend>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <div
+        className={
+          name === "target"
+            ? "mt-3 grid grid-cols-2 gap-2"
+            : "mt-3 grid gap-2 sm:grid-cols-2"
+        }
+      >
         {options.map((option) => (
           <label
             key={option.value}
-            className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-primary ${
+            className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2 sm:px-4 sm:py-3 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-primary ${
               value === option.value
                 ? "border-primary bg-primary/5"
                 : "bg-background hover:bg-muted/50"
@@ -96,7 +102,7 @@ function ChoiceGroup<T extends string>({
               value={option.value}
               checked={value === option.value}
               onChange={() => onChange(option.value)}
-              className="size-4 accent-primary"
+              className="size-4 shrink-0 accent-primary"
             />
             {option.label}
           </label>
@@ -106,6 +112,40 @@ function ChoiceGroup<T extends string>({
   );
 }
 
+function AssessmentIntroduction({
+  count,
+  loading,
+}: {
+  count: number;
+  loading?: string;
+}) {
+  const { t } = useI18n();
+  const copy = t.diagnostic;
+  return (
+    <div className="mx-auto max-w-3xl">
+      {" "}
+      <header>
+        <p className="eyebrow">{copy.intro.eyebrow}</p>
+        <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-4xl">
+          {copy.intro.title}
+        </h1>
+        <p className="mt-3 text-muted-foreground">{copy.intro.lead}</p>
+        <p className="mt-3 text-sm font-semibold">
+          {copy.intro
+            .facts(count, diagnosticTotalMinutes(count))
+            .slice(0, 2)
+            .join(" · ")}
+        </p>
+        {isBetaMode() && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t.ux.betaAccess}
+          </p>
+        )}
+      </header>
+      {loading && <LearningSkeleton variant="assessment" label={loading} />}
+    </div>
+  );
+}
 export function DiagnosticFlow({ questions }: { questions: PublicQuestion[] }) {
   const { hydrated, state, sessionUnavailable } = useApp();
   const { t } = useI18n();
@@ -120,9 +160,9 @@ export function DiagnosticFlow({ questions }: { questions: PublicQuestion[] }) {
     );
   if (!hydrated)
     return (
-      <LearningSkeleton
-        variant="assessment"
-        label={t.diagnostic.intro.loading}
+      <AssessmentIntroduction
+        count={questions.length}
+        loading={t.diagnostic.intro.loading}
       />
     );
   return (
@@ -371,7 +411,12 @@ function DiagnosticExperience({
   };
 
   if (recovery.status === "loading")
-    return <LearningSkeleton variant="assessment" label={t.ux.draft.loading} />;
+    return (
+      <AssessmentIntroduction
+        count={sourceQuestions.length}
+        loading={t.ux.draft.loading}
+      />
+    );
   if (recovery.loadFailed)
     return (
       <div
@@ -478,32 +523,23 @@ function DiagnosticExperience({
       <div className="mx-auto max-w-3xl">
         {dashboardShortcut}
         <AssessmentSteps step={1} />
-        <header>
-          <p className="eyebrow">{copy.intro.eyebrow}</p>
-          <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-4xl">
-            {copy.intro.title}
-          </h1>
-          <p className="mt-3 text-muted-foreground">{copy.intro.lead}</p>
-          <p className="mt-3 text-sm font-semibold">
-            {copy.intro
-              .facts(
-                sourceQuestions.length,
-                diagnosticTotalMinutes(sourceQuestions.length),
-              )
-              .slice(0, 2)
-              .join(" · ")}
-          </p>
-          {isBetaMode() && (
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t.ux.betaAccess}
-            </p>
-          )}
-        </header>
+        <AssessmentIntroduction count={sourceQuestions.length} />
         <section
-          className="mt-6 rounded-2xl border bg-card p-5 sm:p-7"
+          className="mt-5 rounded-2xl border bg-card p-3 sm:p-7"
           aria-label={copy.intro.goalTitle}
         >
-          <div className="space-y-6">
+          <p
+            id="setup-progress"
+            role="status"
+            className="mb-4 text-sm font-semibold text-primary"
+          >
+            {copy.intro.setupProgress(
+              [intake.goal, intake.target, intake.frenchExperience].filter(
+                Boolean,
+              ).length,
+            )}
+          </p>
+          <div className="space-y-5">
             <div>
               <ChoiceGroup
                 legend={copy.intro.goalLegend}
@@ -553,6 +589,7 @@ function DiagnosticExperience({
           <Button
             size="lg"
             className="mt-3 w-full"
+            aria-describedby="setup-progress"
             disabled={!intakeComplete || recovery.status === "conflict"}
             onClick={start}
           >

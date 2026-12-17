@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mic, Square } from "lucide-react";
-import { toast } from "sonner";
+
 import { getSpeakingAllowanceAction } from "@/app/actions/speaking";
 import { Button } from "@/components/ui/button";
 import type { PublicProductiveTask } from "@/content/shared/types";
@@ -42,6 +42,7 @@ export function SpeakingRecorder({
   const router = useRouter();
   const [allowance, setAllowance] = useState<Allowance>("checking");
   const [clientKey, setClientKey] = useState(() => crypto.randomUUID());
+  const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
   // Objections raised during this recording, sent so their audio can be
   // removed from the transcript.
@@ -90,6 +91,7 @@ export function SpeakingRecorder({
 
   const send = async () => {
     if (!recorder.recording) return;
+    setError(undefined);
     setSending(true);
     const form = new FormData();
     form.append("audio", recorder.recording.blob, "answer");
@@ -113,7 +115,7 @@ export function SpeakingRecorder({
     if (!body?.ok || !body.id) {
       setSending(false);
       const message = body?.message ?? errors.unavailable;
-      toast.error(
+      setError(
         body?.reference
           ? t.common.errorReference(message, body.reference)
           : message,
@@ -126,6 +128,7 @@ export function SpeakingRecorder({
   };
 
   const recordAgain = () => {
+    setError(undefined);
     recorder.reset();
     raised.current = [];
     setClientKey(crypto.randomUUID());
@@ -207,6 +210,14 @@ export function SpeakingRecorder({
             />
           </label>
           <div className="flex flex-wrap gap-3">
+            {error && (
+              <p
+                role="alert"
+                className="text-sm text-danger [overflow-wrap:anywhere]"
+              >
+                {error}
+              </p>
+            )}
             <Button disabled={sending} onClick={send}>
               {sending ? copy.sending : copy.send}
             </Button>

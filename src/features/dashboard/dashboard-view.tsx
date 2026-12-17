@@ -184,14 +184,6 @@ export function DashboardView({
         title={copy.welcomeBack(name)}
         description={copy.description}
       />
-      {user && (
-        <StartGuide
-          key={user.id}
-          userId={user.id}
-          access={state.planAccess}
-          next={today.next}
-        />
-      )}
       <section
         className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-4"
         aria-label={t.ux.plan.goal}
@@ -223,6 +215,14 @@ export function DashboardView({
           weekly={currentWeeklyStats(profile.weekly, now)}
         />
       </div>
+      {user && (
+        <StartGuide
+          key={user.id}
+          userId={user.id}
+          access={state.planAccess}
+          next={today.next}
+        />
+      )}
       <ReadinessSection
         overview={overview}
         exam={activeExam}
@@ -275,6 +275,18 @@ export function TodayCard({
             {copy.allDoneBody}
           </p>
         )}
+        <Button asChild className="mt-5 w-full sm:w-auto">
+          <Link
+            href={preview ? "/diagnostic" : (today.next?.href ?? "/practice")}
+          >
+            {preview
+              ? t.landing.hero.primary
+              : today.next
+                ? todayStepAction(today.next, t)
+                : copy.extra}
+            <ArrowRight className="size-4" />
+          </Link>
+        </Button>
         <ol className="mt-5 space-y-3">
           {today.steps.map((step, index) => (
             <li key={step.kind}>
@@ -310,18 +322,6 @@ export function TodayCard({
             </li>
           ))}
         </ol>
-        <Button asChild className="mt-5 w-full sm:w-auto">
-          <Link
-            href={preview ? "/diagnostic" : (today.next?.href ?? "/practice")}
-          >
-            {preview
-              ? t.landing.hero.primary
-              : today.next
-                ? todayStepAction(today.next, t)
-                : copy.extra}
-            <ArrowRight className="size-4" />
-          </Link>
-        </Button>
       </CardContent>
     </Card>
   );

@@ -59,7 +59,7 @@ export function StartGuide({
     return feature && hasPlanFeature(access, feature);
   });
   return (
-    <section aria-label={copy.label} className="mb-5">
+    <section aria-label={copy.label} className="my-5">
       <div
         className={
           hidden
