@@ -36,7 +36,7 @@ export function AnswerFeedbackPanel({
       tabIndex={-1}
       role="status"
       className={cn(
-        "mt-6 rounded-xl border p-5 outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "mt-4 scroll-mt-20 scroll-mb-24 rounded-xl border p-3 [overflow-wrap:anywhere] sm:mt-6 sm:p-5 outline-none focus-visible:ring-2 focus-visible:ring-primary",
         feedback.correct
           ? "border-primary/30 bg-primary/5"
           : "border-danger/30 bg-danger/5",

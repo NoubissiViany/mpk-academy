@@ -108,15 +108,6 @@ export async function mockSessionEvent(
     // enables replay, and the bucket key itself never reaches the browser.
     if (result.audioGranted && signedAudio) item.audio.path = signedAudio;
     else delete item.audio.path;
-    if (
-      manifest.exam === "TCF" &&
-      (!result.state.consumedAudio.includes(item.id) ||
-        serverNow < (result.state.audioUntil ?? Infinity))
-    ) {
-      item.prompt =
-        "Écoutez le document sonore. La question sera présentée après l’écoute.";
-      delete item.options;
-    }
   }
   return {
     ok: true,

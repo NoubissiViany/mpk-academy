@@ -1,4 +1,5 @@
 "use client";
+import { LearningSkeleton } from "@/components/learning-skeleton";
 
 import { WritingLength } from "@/features/writing/writing-length";
 import { useEffect, useRef, useState } from "react";
@@ -119,9 +120,9 @@ export function DiagnosticFlow({ questions }: { questions: PublicQuestion[] }) {
     );
   if (!hydrated)
     return (
-      <div
-        className="mx-auto h-96 max-w-4xl animate-pulse rounded-2xl bg-muted"
-        aria-label={t.diagnostic.intro.loading}
+      <LearningSkeleton
+        variant="assessment"
+        label={t.diagnostic.intro.loading}
       />
     );
   return (
@@ -370,11 +371,7 @@ function DiagnosticExperience({
   };
 
   if (recovery.status === "loading")
-    return (
-      <p role="status" className="py-8 text-center">
-        {t.ux.draft.loading}
-      </p>
-    );
+    return <LearningSkeleton variant="assessment" label={t.ux.draft.loading} />;
   if (recovery.loadFailed)
     return (
       <div
@@ -483,7 +480,7 @@ function DiagnosticExperience({
         <AssessmentSteps step={1} />
         <header>
           <p className="eyebrow">{copy.intro.eyebrow}</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-4xl">
             {copy.intro.title}
           </h1>
           <p className="mt-3 text-muted-foreground">{copy.intro.lead}</p>
@@ -638,7 +635,7 @@ function DiagnosticExperience({
         >
           {t.ux.draft.restart}
         </Button>
-        <div className="mt-6 flex justify-between gap-4">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
           <Button
             variant="ghost"
             disabled={finishing}
@@ -663,7 +660,7 @@ function DiagnosticExperience({
   return (
     <div className="mx-auto max-w-3xl">
       <AssessmentSteps step={2} />
-      <div className="mb-5">
+      <div className="mb-3 sm:mb-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <Clock3 className="size-4" aria-hidden="true" />
@@ -679,11 +676,11 @@ function DiagnosticExperience({
           correct={correctCount}
         />
       </div>
-      <p className="mb-4 text-sm leading-6 text-muted-foreground">
+      <p className="mb-3 text-sm leading-5 text-muted-foreground sm:mb-4 sm:leading-6">
         {t.assessment.instruction} {copy.question.reassurance}
       </p>
-      <div ref={questionCard} className="rounded-2xl border bg-card p-5 sm:p-8">
-        <p className="mb-4 text-xs font-bold uppercase tracking-[.14em] text-primary">
+      <div ref={questionCard} className="rounded-2xl border bg-card p-3 sm:p-8">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[.1em] sm:mb-4 text-primary">
           {copy.question.competency(
             copy.skills[question.diagnosticSkill].label,
           )}
@@ -716,7 +713,7 @@ function DiagnosticExperience({
           </Button>
         </div>
       )}
-      <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
         <Button
           variant="ghost"
           disabled={checking.checking}

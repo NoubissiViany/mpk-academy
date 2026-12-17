@@ -218,13 +218,13 @@ export function AppShell({
           <Menu />
         </Button>
       </header>
-      <main className="pb-20 lg:pl-64 lg:pb-0">
-        <div className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-7 sm:py-10 lg:px-10">
+      <main className="pb-[calc(5rem+env(safe-area-inset-bottom))] [overflow-wrap:anywhere] lg:pl-64 lg:pb-0">
+        <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-7 sm:py-10 lg:px-10">
           {content}
         </div>
       </main>
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card px-2 py-1.5 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card px-1 pt-1.5 pb-[calc(.375rem+env(safe-area-inset-bottom))] lg:hidden"
         style={{
           gridTemplateColumns: `repeat(${accessibleQuickNavigation.length}, minmax(0, 1fr))`,
         }}
@@ -239,7 +239,7 @@ export function AppShell({
               href={item.href}
               key={item.href}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] font-semibold",
+                "flex min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1.5 text-center text-[10px] leading-3 font-semibold [overflow-wrap:anywhere]",
                 active ? "text-primary" : "text-muted-foreground",
               )}
             >

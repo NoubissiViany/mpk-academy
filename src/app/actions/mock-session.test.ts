@@ -29,7 +29,7 @@ vi.mock("@/content/mock-catalog", () => ({
       exam: "TCF",
       kind: "mcq",
       skill: "listening",
-      prompt: "Question after listening",
+      prompt: "Quel est le sujet ?",
       options: [{ id: "a", label: "One" }],
       audio: {
         id: "test-audio",
@@ -62,7 +62,7 @@ beforeEach(() => {
   mocks.sign.mockResolvedValue("https://storage.test/signed/fixture.mp3");
 });
 describe("mock candidate boundary", () => {
-  it("hides TCF question, transcript and corrections before playback", async () => {
+  it("shows the TCF question and choices before playback without disclosing protected content", async () => {
     mocks.rpc.mockResolvedValue({
       data: { id, manifestId: "fixture", state, audioGranted: false },
       error: null,
@@ -70,7 +70,8 @@ describe("mock candidate boundary", () => {
     const result = await mockSessionEvent(id, "fixture", { type: "resume" });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data.item?.options).toBeUndefined();
+    expect(result.data.item?.prompt).toBe("Quel est le sujet ?");
+    expect(result.data.item?.options).toEqual([{ id: "a", label: "One" }]);
     expect(result.data.item?.audio?.path).toBeUndefined();
     expect(JSON.stringify(result)).not.toContain("SECRET");
   });
@@ -97,7 +98,8 @@ describe("mock candidate boundary", () => {
     expect(first.data.item?.audio?.path).toBe(
       "https://storage.test/signed/fixture.mp3",
     );
-    expect(first.data.item?.options).toBeUndefined();
+    expect(first.data.item?.options).toEqual([{ id: "a", label: "One" }]);
+    expect(JSON.stringify(first)).not.toContain("SECRET");
     mocks.rpc.mockResolvedValue({
       data: {
         id,
@@ -114,7 +116,7 @@ describe("mock candidate boundary", () => {
     const resumed = await mockSessionEvent(id, "fixture", { type: "resume" });
     if (!resumed.ok) throw Error("fixture failed");
     expect(resumed.data.item?.audio?.path).toBeUndefined();
-    expect(resumed.data.item?.prompt).toBe("Question after listening");
+    expect(resumed.data.item?.prompt).toBe("Quel est le sujet ?");
     expect(JSON.stringify(resumed)).not.toContain("SECRET");
   });
   it("does not grant audio for a stale play that instead advanced an expired task", async () => {

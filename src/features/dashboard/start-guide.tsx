@@ -96,7 +96,7 @@ export function StartGuide({
               </p>
               <Button
                 asChild
-                className="h-auto max-w-full py-3 sm:shrink-0 sm:max-w-[48%]"
+                className="h-auto w-full py-3 sm:w-auto sm:shrink-0 sm:max-w-[48%]"
               >
                 <Link
                   href={next?.href ?? "/progress"}

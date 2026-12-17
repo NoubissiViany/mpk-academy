@@ -31,11 +31,11 @@ export function QuestionCard({
   const audio = question.metadata?.audio;
   return (
     <div>
-      <div className="mb-7">
+      <div className="mb-3 sm:mb-7">
         {question.metadata?.passage && (
           <blockquote
             lang="fr"
-            className="mb-6 rounded-xl border-l-4 border-primary bg-muted/60 p-5 text-base leading-7"
+            className="mb-4 rounded-xl border-l-4 border-primary bg-muted/60 p-3 text-base leading-relaxed sm:mb-6 sm:p-5"
           >
             {question.metadata.passage}
           </blockquote>
@@ -47,7 +47,7 @@ export function QuestionCard({
               controls
               src={audio.path}
               aria-label={question.metadata?.audioLabel}
-              className="mb-6 w-full"
+              className="mb-3 w-full min-w-0 sm:mb-6"
             />
           ) : (
             <section className="mb-6 rounded-xl border bg-muted/50 p-4">
@@ -63,7 +63,7 @@ export function QuestionCard({
         <h2
           tabIndex={-1}
           lang="fr"
-          className="text-xl font-bold leading-8 outline-none sm:text-2xl"
+          className="scroll-mt-24 text-lg leading-snug font-bold outline-none sm:text-2xl"
         >
           {question.prompt}
         </h2>
@@ -82,7 +82,7 @@ export function QuestionCard({
           />
         </label>
       ) : (
-        <fieldset className="space-y-3">
+        <fieldset className="min-w-0 space-y-2 sm:space-y-3">
           <legend className="sr-only">{copy.options}</legend>
           {question.options.map((option, index) => {
             const selected = value === option.id;
@@ -91,7 +91,7 @@ export function QuestionCard({
               <label
                 key={option.id}
                 className={cn(
-                  "flex min-h-14 cursor-pointer items-center gap-4 rounded-xl border p-4 transition-colors focus-within:ring-2 focus-within:ring-primary",
+                  "flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 sm:min-h-14 sm:gap-4 sm:p-4 transition-colors focus-within:ring-2 focus-within:ring-primary",
                   selected && !reveal && "border-primary bg-primary/5",
                   isCorrect && "border-primary bg-primary/10",
                   reveal && selected && !correct && "border-danger bg-danger/5",
@@ -117,11 +117,14 @@ export function QuestionCard({
                 >
                   {String.fromCharCode(65 + index)}
                 </span>
-                <span lang="fr" className="text-sm font-medium sm:text-base">
+                <span
+                  lang="fr"
+                  className="min-w-0 text-sm font-medium [overflow-wrap:anywhere] sm:text-base"
+                >
                   {option.label}
                 </span>
                 {isCorrect && (
-                  <span className="ml-auto text-xs font-bold text-primary">
+                  <span className="ml-auto text-xs font-bold text-primary max-sm:sr-only">
                     {copy.correct}
                   </span>
                 )}

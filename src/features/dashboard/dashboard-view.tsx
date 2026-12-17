@@ -1,4 +1,5 @@
 "use client";
+import { LearningSkeleton } from "@/components/learning-skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -69,12 +70,7 @@ export function DashboardView({
       ? user.goal.exam
       : null;
   if (!hydrated)
-    return (
-      <div
-        className="h-96 animate-pulse rounded-2xl bg-muted"
-        aria-label={copy.loading}
-      />
-    );
+    return <LearningSkeleton variant="dashboard" label={copy.loading} />;
   if (!state.planAccess) {
     const priority = state.diagnosticResult
       ? t.diagnostic.skills[state.diagnosticResult.priority].label
@@ -97,7 +93,7 @@ export function DashboardView({
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               {priority ? copy.free.priority(priority) : copy.free.noResult}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button asChild>
                 <Link
                   href={
@@ -285,7 +281,7 @@ export function TodayCard({
               <Link
                 href={preview ? "#how-it-works" : step.href}
                 className={cn(
-                  "flex items-start gap-3 rounded-xl border p-4 transition-colors hover:border-primary/40",
+                  "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-1 rounded-xl border p-3 sm:flex sm:gap-3 sm:p-4 transition-colors hover:border-primary/40",
                   step.done && "bg-muted/40",
                 )}
               >
@@ -307,14 +303,14 @@ export function TodayCard({
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 text-sm font-semibold text-muted-foreground">
+                <span className="col-start-2 shrink-0 text-xs font-semibold text-muted-foreground sm:text-sm">
                   {step.done ? copy.done : copy.minutes(step.minutes)}
                 </span>
               </Link>
             </li>
           ))}
         </ol>
-        <Button asChild className="mt-6">
+        <Button asChild className="mt-5 w-full sm:w-auto">
           <Link
             href={preview ? "/diagnostic" : (today.next?.href ?? "/practice")}
           >
@@ -444,7 +440,7 @@ function ReadinessSection({
         <CardContent className="pt-6">
           {!detailed ? (
             <>
-              <div className="flex items-end justify-between gap-4 text-sm">
+              <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4 text-sm">
                 <span className="font-semibold">{copy.accuracy}</span>
                 <strong className="text-2xl">{practiceAccuracy}%</strong>
               </div>
@@ -461,7 +457,7 @@ function ReadinessSection({
             <p className="text-sm leading-6">{copy.unavailable}</p>
           ) : (
             <>
-              <div className="flex items-end justify-between gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4">
                 <span className="font-semibold">{copy.title}</span>
                 <strong className="text-3xl">{readiness.overall}%</strong>
               </div>
@@ -594,7 +590,7 @@ function SkillCard({
           </>
         )}
         <Link
-          className="mt-6 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+          className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary hover:underline"
           href={`/practice/session?skill=${skill}`}
         >
           {objective ? copy.practice : copy.practiseNow}{" "}

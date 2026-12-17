@@ -61,7 +61,7 @@ export default async function ExamResultsPage({
               return (
                 <div
                   key={skill}
-                  className="flex items-center justify-between border-b pb-3 last:border-0"
+                  className="flex flex-col gap-1 border-b pb-3 sm:flex-row sm:items-center sm:justify-between last:border-0"
                 >
                   <span>{t.practice.skills[skill]}</span>
                   <strong>
@@ -104,8 +104,8 @@ export default async function ExamResultsPage({
           const item = mockItems.find((i) => i.id === answer.question_id);
           if (!item) return null;
           return (
-            <details key={item.id} className="rounded-xl border p-5">
-              <summary>
+            <details key={item.id} className="rounded-xl border p-3 sm:p-5">
+              <summary className="cursor-pointer py-2 font-semibold">
                 {item.kind === "mcq" ? item.prompt : item.title}
               </summary>
               <p className="mt-3">

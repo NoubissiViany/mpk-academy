@@ -135,7 +135,7 @@ function TaskSession({
     <label className="block">
       {copy.chooseTask}
       <select
-        className="ml-3 rounded border bg-background p-2"
+        className="mt-2 block min-h-11 w-full max-w-full rounded-lg border bg-background p-2"
         value={index}
         disabled={started !== null}
         onChange={(e) => {
@@ -153,7 +153,7 @@ function TaskSession({
     </label>
   );
   const taskCard = (
-    <div className="rounded-xl border bg-card p-6" lang="fr">
+    <div className="rounded-xl border bg-card p-4 sm:p-6" lang="fr">
       <h2 className="text-xl font-bold">{task.title}</h2>
       <p className="mt-4">{task.scenario}</p>
       <p className="mt-4">{task.instructions}</p>
