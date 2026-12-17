@@ -148,6 +148,39 @@ describe("mock candidate boundary", () => {
     const result = await mockSessionEvent(id, "fixture", { type: "resume" });
     expect(JSON.stringify(result)).not.toContain("tcf/fixture.mp3");
   });
+  it("identifies invalid or missing session IDs without treating access errors as stale sessions", async () => {
+    const resume = { type: "resume" };
+    expect(await mockSessionEvent("invalid", "fixture", resume)).toMatchObject({
+      ok: false,
+      sessionMissing: true,
+    });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.rpc.mockResolvedValueOnce({
+      error: { code: "42501", message: "Unknown session" },
+    });
+    expect(await mockSessionEvent(id, "fixture", resume)).toMatchObject({
+      ok: false,
+      sessionMissing: true,
+    });
+    mocks.rpc.mockResolvedValueOnce({
+      error: { code: "42501", message: "An active entitlement is required" },
+    });
+    const denied = await mockSessionEvent(id, "fixture", resume);
+    expect(denied.ok).toBe(false);
+    expect(denied).not.toHaveProperty("sessionMissing");
+  });
+  it("returns a recoverable failure when a running session has no question", async () => {
+    mocks.rpc.mockResolvedValue({
+      data: { id, manifestId: "fixture", state: { ...state, itemIndex: 99 } },
+      error: null,
+    });
+    expect(
+      await mockSessionEvent(id, "fixture", { type: "resume" }),
+    ).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("question"),
+    });
+  });
   it("reports pending audio without returning a candidate", async () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { code: "55000" } });
     expect(await mockSessionEvent(null, "fixture", { type: "start" })).toEqual({

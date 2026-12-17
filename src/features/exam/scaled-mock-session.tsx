@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/providers/app-provider";
 import { Clock3 } from "lucide-react";
+import { SimulationLaunch } from "./simulation-launch";
 import { LearningSkeleton } from "@/components/learning-skeleton";
 import { Progress } from "@/components/ui/progress";
 import { formatTime, ListeningPlayer } from "./listening-player";
@@ -36,7 +37,7 @@ export function scoreMockComprehension(
 export function ScaledMockSession() {
   const { state, hydrated } = useApp();
   const { t } = useI18n();
-  if (!hydrated || !state.user) return <LearningSkeleton variant="exam" />;
+  if (!hydrated || !state.user) return <SimulationLaunch />;
   const exam = state.user?.goal.exam === "TCF Canada" ? "TCF" : "TEF";
   const summary = mockSummaries.find((m) => m.exam === exam)!;
   if (!summary.ready)
@@ -49,8 +50,33 @@ export function ScaledMockSession() {
         <p>{t.exam.session.notOfficial}</p>
       </div>
     );
-  return <TimedSession key={summary.id} manifestId={summary.id} />;
+  return (
+    <TimedSession
+      key={`${state.user.id}:${summary.id}`}
+      manifestId={summary.id}
+    />
+  );
 }
+
+// Browser storage is optional. The server can recover the active session
+// even when privacy settings block access or a draft exceeds the quota.
+type CacheName = "localStorage" | "sessionStorage";
+function readCache(name: CacheName, key: string) {
+  try {
+    return window[name].getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeCache(name: CacheName, key: string, value?: string) {
+  try {
+    if (value === undefined) window[name].removeItem(key);
+    else window[name].setItem(key, value);
+  } catch {
+    // Keep the current answer in memory and continue server-side saves.
+  }
+}
+
 function listeningDraftKey(session: MockSessionPayload) {
   return `mpk-mock-listening:${session.id}:${session.item?.id}`;
 }
@@ -60,13 +86,25 @@ function restoreAnswer(session: MockSessionPayload, key: string) {
   if (!item) return "";
   const saved = state.answers[item.id] ?? "";
   if (item.kind === "writing")
-    return localStorage.getItem(`${key}:draft:${item.id}`) ?? saved;
+    return readCache("localStorage", `${key}:draft:${item.id}`) ?? saved;
   if (item.audio && state.consumedAudio.includes(item.id)) {
-    const local = sessionStorage.getItem(listeningDraftKey(session));
+    const local = readCache("sessionStorage", listeningDraftKey(session));
     if (local && item.options?.some((option) => option.id === local))
       return local;
   }
   return saved;
+}
+
+// Let an interrupted render (or a Strict Mode remount) cancel the event
+// before it contacts the server. No timer is added to the exam.
+function scheduleSessionEvent(send: () => Promise<boolean>) {
+  let cancelled = false;
+  queueMicrotask(() => {
+    if (!cancelled) void send();
+  });
+  return () => {
+    cancelled = true;
+  };
 }
 
 function TimedSession({ manifestId }: { manifestId: string }) {
@@ -74,6 +112,10 @@ function TimedSession({ manifestId }: { manifestId: string }) {
   const router = useRouter();
   const [session, setSession] = useState<MockSessionPayload | null>(null);
   const [message, setMessage] = useState("");
+  const key = `mpk-mock-v2:${state.user?.id}:${manifestId}`;
+  const [resuming, setResuming] = useState(() =>
+    Boolean(readCache("localStorage", key)),
+  );
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState("");
   const [clock, setClock] = useState(0);
@@ -83,7 +125,7 @@ function TimedSession({ manifestId }: { manifestId: string }) {
   const offset = useRef(0);
   const pending = useRef(false);
   const draft = useRef("");
-  const key = `mpk-mock-v2:${state.user?.id}:${manifestId}`;
+
   const send = useCallback(
     async (
       type:
@@ -95,12 +137,18 @@ function TimedSession({ manifestId }: { manifestId: string }) {
       setBusy(true);
       try {
         const current = sessionRef.current;
-        const id = current?.id ?? localStorage.getItem(key);
-        const result = await mockSessionEvent(id, manifestId, {
+        const id = current?.id ?? (readCache("localStorage", key) || null);
+        let result = await mockSessionEvent(id, manifestId, {
           type: id && type === "start" ? "resume" : type,
           itemId: current?.item?.id,
           ...(value !== undefined ? { answer: value } : {}),
         });
+        if (type === "start" && id && !result.ok && result.sessionMissing) {
+          // The server reuses an active session before creating a new one.
+          writeCache("localStorage", key);
+          setResuming(false);
+          result = await mockSessionEvent(null, manifestId, { type: "start" });
+        }
         if (!result.ok) {
           setMessage(result.message);
           return false;
@@ -111,7 +159,7 @@ function TimedSession({ manifestId }: { manifestId: string }) {
         setSession(next);
         sessionRef.current = next;
         setMessage("");
-        localStorage.setItem(key, next.id);
+        writeCache("localStorage", key, next.id);
         if (
           next.item?.id !== current?.item?.id ||
           type === "resume" ||
@@ -125,22 +173,24 @@ function TimedSession({ manifestId }: { manifestId: string }) {
           current?.item?.audio &&
           (current.item.id !== next.item?.id ||
             next.state.answers[current.item.id] ===
-              sessionStorage.getItem(listeningDraftKey(current)))
+              readCache("sessionStorage", listeningDraftKey(current)))
         )
-          sessionStorage.removeItem(listeningDraftKey(current));
+          writeCache("sessionStorage", listeningDraftKey(current));
         if (current?.item && next.item?.id !== current.item.id)
-          localStorage.removeItem(`${key}:draft:${current.item.id}`);
+          writeCache("localStorage", `${key}:draft:${current.item.id}`);
         if (type === "play" && next.item?.audio?.path)
           setAudioPath(next.item.audio.path);
         else if (next.item?.id !== current?.item?.id) setAudioPath(undefined);
         if (next.state.status === "completed") {
-          localStorage.removeItem(key);
+          writeCache("localStorage", key);
           router.push(`/exam/results?assessment=${next.assessmentId}`);
         }
         return true;
       } catch {
         setMessage(
-          "Connexion interrompue. Reprenez pour retrouver la session enregistrée.",
+          type === "start"
+            ? "Connexion interrompue. Vérifiez votre connexion Internet, puis réessayez."
+            : "Connexion interrompue. Reprenez pour retrouver la session enregistrée.",
         );
         return false;
       } finally {
@@ -150,9 +200,7 @@ function TimedSession({ manifestId }: { manifestId: string }) {
     },
     [key, manifestId, router],
   );
-  useEffect(() => {
-    void send("start");
-  }, [send]);
+  useEffect(() => scheduleSessionEvent(() => send("start")), [send]);
   useEffect(() => {
     const timer = setInterval(() => {
       const now = Date.now() + offset.current;
@@ -203,28 +251,28 @@ function TimedSession({ manifestId }: { manifestId: string }) {
   // tab until the server's listening window closes, including across reloads.
   useEffect(() => {
     if (pendingChoice && !listeningLocked && !busy && !message)
-      void send("answer", answer);
+      return scheduleSessionEvent(() => send("answer", answer));
   }, [pendingChoice, listeningLocked, busy, message, send, answer]);
 
   if (!session?.item) {
-    if (!message)
-      return session?.state.status === "completed" ? (
+    if (session?.state.status === "completed")
+      return (
         <div className="container-page py-5" lang="fr">
           <LearningSkeleton
             variant="results"
             label="Chargement des résultats…"
           />
         </div>
-      ) : (
-        <LearningSkeleton variant="exam" />
       );
     return (
-      <div lang="fr" role="alert" className="mx-auto max-w-xl space-y-4 p-5">
-        <p>{message}</p>
-        <Button disabled={busy} onClick={() => send("start")}>
-          Reprendre
-        </Button>
-      </div>
+      <SimulationLaunch
+        resuming={resuming}
+        failure={
+          message && !busy
+            ? { message, retry: () => void send("start") }
+            : undefined
+        }
+      />
     );
   }
   const item = session.item;
@@ -341,7 +389,11 @@ function TimedSession({ manifestId }: { manifestId: string }) {
                   onChange={() => {
                     setAnswer(o.id);
                     if (item.audio)
-                      sessionStorage.setItem(listeningDraftKey(session), o.id);
+                      writeCache(
+                        "sessionStorage",
+                        listeningDraftKey(session),
+                        o.id,
+                      );
                     else void send("answer", o.id);
                   }}
                 />
@@ -388,7 +440,7 @@ function TimedSession({ manifestId }: { manifestId: string }) {
                 const value = e.target.value;
                 draft.current = value;
                 setAnswer(value);
-                localStorage.setItem(`${key}:draft:${item.id}`, value);
+                writeCache("localStorage", `${key}:draft:${item.id}`, value);
               }}
             />
             <WritingLength

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { LearningSkeleton } from "@/components/learning-skeleton";
+import { SimulationLaunch } from "@/features/exam/simulation-launch";
 import { useI18n } from "@/i18n/client";
 
 export default function Loading() {
@@ -9,7 +10,7 @@ export default function Loading() {
   const { t } = useI18n();
   if (path === "/dashboard")
     return <LearningSkeleton variant="dashboard" label={t.dashboard.loading} />;
-  if (path === "/exam/session") return <LearningSkeleton variant="exam" />;
+  if (path === "/exam/session") return <SimulationLaunch />;
   return (
     <LearningSkeleton
       variant={

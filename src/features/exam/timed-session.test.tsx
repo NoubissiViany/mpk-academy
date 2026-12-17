@@ -255,14 +255,104 @@ describe("timed mock browser state", () => {
     );
   });
 
-  it("only offers recovery after a failed initial load", async () => {
+  const sessionKey = `mpk-mock-v2:${demoState.user!.id}:test-mock`;
+
+  it("opens automatically without a restart button or fake progress", async () => {
+    mount();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Préparation de votre simulation",
+    );
+    expect(screen.getByText("TEF Canada")).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(await screen.findByRole("textbox")).toBeVisible();
+    expect(mocks.event).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Préparation de votre simulation")).toBeNull();
+  });
+
+  it("explains a slow resume after eight seconds without sending another request", async () => {
+    vi.useFakeTimers();
+    localStorage.setItem(sessionKey, payload.id);
+    mocks.event.mockReturnValueOnce(new Promise(() => {}));
+    mount();
+    await act(async () => {});
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Reprise de votre simulation",
+    );
+    expect(mocks.event).toHaveBeenCalledWith(
+      payload.id,
+      "test-mock",
+      expect.objectContaining({ type: "resume" }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(7999));
+    expect(screen.queryByText(/plus de temps/)).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(screen.getByRole("status")).toHaveTextContent("plus de temps");
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(mocks.event).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers recovery only on failure and retries the saved session", async () => {
+    localStorage.setItem(sessionKey, payload.id);
     mocks.event.mockResolvedValueOnce({ ok: false, message: "Hors ligne" });
     mount();
-    expect(screen.getByText("Chargement de la simulation…")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Reprendre" })).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
     expect(await screen.findByRole("alert")).toHaveTextContent("Hors ligne");
-    fireEvent.click(screen.getByRole("button", { name: "Reprendre" }));
+    expect(
+      screen.getByRole("link", { name: "Retour aux instructions" }),
+    ).toHaveAttribute("href", "/exam/setup");
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("Reprise");
     expect(await screen.findByRole("textbox")).toBeVisible();
+    expect(mocks.event).toHaveBeenCalledTimes(2);
+    expect(mocks.event).toHaveBeenLastCalledWith(
+      payload.id,
+      "test-mock",
+      expect.objectContaining({ type: "resume" }),
+    );
+  });
+
+  it("recovers a missing session through a single server lookup", async () => {
+    localStorage.setItem(sessionKey, "obsolete");
+    mocks.event.mockResolvedValueOnce({
+      ok: false,
+      sessionMissing: true,
+      message: "Introuvable",
+    });
+    mount();
+    expect(await screen.findByRole("textbox")).toBeVisible();
+    expect(mocks.event).toHaveBeenCalledTimes(2);
+    expect(mocks.event).toHaveBeenLastCalledWith(null, "test-mock", {
+      type: "start",
+    });
+    expect(localStorage.getItem(sessionKey)).toBe(payload.id);
+  });
+
+  it("preserves the session ID after a network failure", async () => {
+    localStorage.setItem(sessionKey, payload.id);
+    mocks.event.mockRejectedValueOnce(new Error("Offline"));
+    mount();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Connexion interrompue",
+    );
+    expect(mocks.event).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(sessionKey)).toBe(payload.id);
+  });
+
+  it("can open and edit a saved answer when browser storage is blocked", async () => {
+    payload.state.answers["test-writing"] = "Texte enregistré";
+    const blocked = () => {
+      throw new DOMException("Blocked", "SecurityError");
+    };
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
+    mount();
+    const input = await screen.findByRole("textbox");
+    expect(input).toHaveValue("Texte enregistré");
+    fireEvent.change(input, { target: { value: "Nouveau texte" } });
+    expect(input).toHaveValue("Nouveau texte");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("saves the latest choice after the server window and waits for playback to finish", async () => {

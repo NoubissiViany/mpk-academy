@@ -1,22 +1,14 @@
 import { cn } from "@/lib/utils";
 
 type LearningSkeletonProps = {
-  variant: "dashboard" | "exam" | "assessment" | "results" | "overview";
-  label?: string;
+  variant: "dashboard" | "assessment" | "results" | "overview";
+  label: string;
 };
 
 export function LearningSkeleton({ variant, label }: LearningSkeletonProps) {
-  const exam = variant === "exam";
-  const question = exam || variant === "assessment";
+  const question = variant === "assessment";
   return (
-    <div
-      className={cn(
-        "mx-auto w-full",
-        question && "max-w-3xl",
-        exam && "px-3 pt-4 sm:px-6 sm:pt-8",
-      )}
-      lang={exam ? "fr" : undefined}
-    >
+    <div className={cn("mx-auto w-full", question && "max-w-3xl")}>
       <p
         role="status"
         className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground"
@@ -25,17 +17,14 @@ export function LearningSkeleton({ variant, label }: LearningSkeletonProps) {
           aria-hidden="true"
           className="size-4 rounded-full border-2 border-primary border-t-transparent motion-safe:animate-spin"
         />
-        {label ?? "Chargement de la simulation…"}
+        {label}
       </p>
       <div
         aria-hidden="true"
         aria-busy="true"
         className="space-y-4 motion-safe:animate-pulse"
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="h-6 w-1/2 max-w-80 rounded-lg bg-muted" />
-          {exam && <div className="h-7 w-20 rounded-full bg-muted" />}
-        </div>
+        <div className="h-6 w-1/2 max-w-80 rounded-lg bg-muted" />
         {question ? (
           <>
             <div className="h-1.5 rounded-full bg-muted" />
