@@ -246,6 +246,7 @@ export function TodayCard({
   preview?: boolean;
 }) {
   const { t, locale } = useI18n();
+  const Heading = preview ? "h3" : "h2";
   const copy = t.dashboard.today;
   const title = (step: TodayStep) =>
     step.kind === "review"
@@ -267,9 +268,9 @@ export function TodayCard({
     <Card className="border-primary/20">
       <CardContent className="pt-6">
         <p className="eyebrow">{copy.eyebrow}</p>
-        <h2 className="mt-2 text-2xl font-bold">
+        <Heading className="mt-2 text-2xl font-bold">
           {today.next ? copy.title(today.minutes) : copy.allDone}
-        </h2>
+        </Heading>
         {!today.next && (
           <p className="mt-2 text-sm text-muted-foreground">
             {copy.allDoneBody}
@@ -277,7 +278,11 @@ export function TodayCard({
         )}
         <Button asChild className="mt-5 w-full sm:w-auto">
           <Link
-            href={preview ? "/diagnostic" : (today.next?.href ?? "/practice")}
+            href={
+              preview
+                ? `/${locale}/diagnostic`
+                : (today.next?.href ?? "/practice")
+            }
           >
             {preview
               ? t.landing.hero.primary
@@ -490,6 +495,7 @@ function ReadinessSection({
         {examSkillOrder.map((skill) =>
           skill === "writing" || skill === "speaking" ? (
             <FeedbackSummaryCard
+              heading="h4"
               key={skill}
               skill={skill}
               summary={overview[skill]}

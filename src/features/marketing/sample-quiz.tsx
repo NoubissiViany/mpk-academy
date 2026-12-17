@@ -31,7 +31,7 @@ function SampleQuizAttempt({
   const [questions, setQuestions] = useState(() =>
     shuffleQuestions(sourceQuestions),
   );
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const copy = t.landing.sample;
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -111,7 +111,7 @@ function SampleQuizAttempt({
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Button asChild>
-                <Link href="/diagnostic">
+                <Link href={`/${locale}/diagnostic`}>
                   {copy.cta} <ArrowRight className="size-4" />
                 </Link>
               </Button>

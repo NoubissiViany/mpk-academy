@@ -5,10 +5,10 @@ import { Progress } from "@/components/ui/progress";
 
 export { LockedContent, ModeBadge } from "@/components/shared-client";
 
-export function Wordmark() {
+export function Wordmark({ href = "/" }: { href?: string }) {
   return (
     <Link
-      href="/"
+      href={href}
       className="inline-flex items-baseline gap-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <span className="text-xl font-black tracking-[-.04em]">MPK</span>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { AppProvider } from "@/components/providers/app-provider";
+import { LocalizedApp } from "@/components/providers/localized-app";
 import { getLocale, getMessages } from "@/i18n/server";
 import { getCanonicalSiteUrl } from "@/lib/app-url";
 import "./globals.css";
@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | MPK Academy",
     },
     description: t.metadata.description,
+    robots: { index: false, follow: false },
     metadataBase: new URL(getCanonicalSiteUrl()),
     openGraph: {
       title: "MPK Academy",
@@ -36,7 +37,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={`${manrope.variable} min-h-screen antialiased`}>
-        <AppProvider initialLocale={locale}>{children}</AppProvider>
+        <LocalizedApp initialLocale={locale}>{children}</LocalizedApp>
       </body>
     </html>
   );

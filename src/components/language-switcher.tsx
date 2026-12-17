@@ -3,6 +3,7 @@ import { Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { useI18n } from "@/i18n/client";
+import { translatedPath } from "@/i18n/public-path";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/types/domain";
 
@@ -14,6 +15,10 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
     if (next === locale) return;
     startTransition(async () => {
       await setLocale(next);
+      const { pathname, search, hash } = window.location;
+      const translated = translatedPath(pathname, next);
+      if (translated)
+        router.replace(translated + search + hash, { scroll: false });
       router.refresh();
     });
   };

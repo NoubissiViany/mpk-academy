@@ -4,6 +4,7 @@ import { isBetaMode } from "@/config/product";
 
 export const metadata = {
   title: "Pricing",
+  robots: { index: !isBetaMode(), follow: true },
   alternates: { canonical: "/pricing" },
   description: "Flexible one-time pricing for MPK Academy.",
 };

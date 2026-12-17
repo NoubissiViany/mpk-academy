@@ -60,7 +60,7 @@ export function RecurringThemes({ lang }: { lang: Locale }) {
           <p className="mt-2 leading-7 text-muted-foreground">{t.ctaBody}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button asChild>
-              <Link href="/diagnostic">
+              <Link href={`/${lang}/diagnostic`}>
                 {t.ctaPrimary} <ArrowRight aria-hidden="true" />
               </Link>
             </Button>

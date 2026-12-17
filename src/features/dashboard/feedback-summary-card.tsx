@@ -10,10 +10,12 @@ import type { FeedbackSummary } from "@/lib/domain/learning-overview";
 export function FeedbackSummaryCard({
   skill,
   summary,
+  heading: Heading = "h2",
   preview = false,
 }: {
   skill: "writing" | "speaking";
   summary: FeedbackSummary;
+  heading?: "h2" | "h3" | "h4";
   preview?: boolean;
 }) {
   const { t, locale } = useI18n();
@@ -28,7 +30,9 @@ export function FeedbackSummaryCard({
           </span>
           {summary.status !== "self" && <Badge>{copy[summary.status]}</Badge>}
         </div>
-        <h4 className="mt-4 text-lg font-bold">{t.practice.skills[skill]}</h4>
+        <Heading className="mt-4 text-lg font-bold">
+          {t.practice.skills[skill]}
+        </Heading>
         <p className="mt-2 text-sm">
           {summary.available
             ? skill === "writing"

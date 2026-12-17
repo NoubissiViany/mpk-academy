@@ -44,11 +44,13 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({
   children,
   initialState,
+  routeLocale,
   initialLocale = defaultLocale,
 }: {
   children: React.ReactNode;
   initialState?: AppState;
   initialLocale?: Locale;
+  routeLocale?: Locale;
 }) {
   const [state, setStateValue] = useState<AppState>(
     initialState ?? defaultState,
@@ -59,7 +61,10 @@ export function AppProvider({
   // Set when a server-rendered page seeds the learner state, so the provider
   // does not load the same snapshot a second time.
   const seeded = useRef(Boolean(initialState));
-  const locale = state.user?.locale ?? preferredLocale;
+  const locale = routeLocale ?? state.user?.locale ?? preferredLocale;
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const replaceState = useCallback((next: AppState) => {
     seeded.current = true;

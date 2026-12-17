@@ -1,24 +1,20 @@
 import type { MetadataRoute } from "next";
 import { isBetaMode } from "@/config/product";
-import { themeIssues } from "@/content/themes";
+import { locales } from "@/i18n/config";
+import { publicPages, publicPath } from "@/i18n/public-path";
 import { getCanonicalSiteUrl } from "@/lib/app-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getCanonicalSiteUrl();
-  const themesUpdated = new Date(`${themeIssues[0].month}-01T00:00:00Z`);
   return [
-    { url: base, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/diagnostic`, changeFrequency: "monthly", priority: 0.8 },
-    ...(["fr", "en"] as const).map((lang) => ({
-      url: `${base}/themes/${lang}`,
-      lastModified: themesUpdated,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-      alternates: {
-        languages: { fr: `${base}/themes/fr`, en: `${base}/themes/en` },
-      },
-    })),
-    { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.2 },
-    ...(isBetaMode() ? [] : [{ url: `${base}/pricing` }]),
+    ...publicPages.flatMap((page) => {
+      const en = base + publicPath("en", page);
+      const fr = base + publicPath("fr", page);
+      return locales.map((lang) => ({
+        url: base + publicPath(lang, page),
+        alternates: { languages: { en, fr, "x-default": en } },
+      }));
+    }),
+    ...(isBetaMode() ? [] : [{ url: base + "/pricing" }]),
   ];
 }
