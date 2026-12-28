@@ -32,6 +32,7 @@ test("localized public pages expose matching search metadata without JavaScript"
           slug === "/themes" ? "/themes/" + locale : "/" + locale + slug;
         const response = await page.goto(path(lang));
         expect(response?.status()).toBe(200);
+        expect(response?.request().redirectedFrom()).toBeNull();
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("meta[name=robots]")).toHaveAttribute(
@@ -42,6 +43,16 @@ test("localized public pages expose matching search metadata without JavaScript"
           .locator("link[rel=canonical]")
           .getAttribute("href");
         expect(new URL(canonical!).pathname).toBe(path(lang));
+        if (slug === "/themes") {
+          const description = await page
+            .locator('meta[name="description"]')
+            .getAttribute("content");
+          expect(description).toContain("TEF Canada");
+          expect(description).not.toMatch(/every month|chaque mois/i);
+          await expect(page.locator("article header")).not.toContainText(
+            /this month|ce mois-ci/i,
+          );
+        }
         for (const locale of [lang, other, "x-default"]) {
           await expect(
             page.locator(`link[hreflang="${locale}"]`),

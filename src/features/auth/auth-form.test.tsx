@@ -158,6 +158,30 @@ describe("Supabase authentication handoff", () => {
     );
   });
 
+  it("keeps the guest assessment if the session ends during the claim", async () => {
+    const guest = await createGuestAssessment();
+    mocks.claimGuest.mockResolvedValue({
+      ok: false,
+      reason: "unauthenticated",
+      message: "Your session has expired. Sign in again.",
+    });
+    render(
+      <AppProvider>
+        <AuthForm mode="login" />
+      </AppProvider>,
+    );
+    const user = userEvent.setup();
+    await user.type(
+      await screen.findByLabelText("Email"),
+      "learner@example.com",
+    );
+    await user.type(screen.getByLabelText("Password"), "password123");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText(/Your session has expired/)).toBeVisible();
+    expect(await guestAssessmentRepository.getActive()).toEqual(guest);
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
+
   it("loads the server snapshot after sign-in", async () => {
     render(
       <AppProvider>

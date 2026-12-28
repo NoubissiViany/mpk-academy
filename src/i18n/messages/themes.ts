@@ -1,7 +1,7 @@
 const en = {
   title: "Recurring themes for TEF and TCF Canada",
   metaDescription:
-    "Themes that keep returning in TEF Canada and TCF Canada preparation, with useful French expressions and original practice prompts. Updated every month.",
+    "Prepare for TEF Canada and TCF Canada with useful French expressions and original speaking and writing prompts organized by theme.",
   eyebrow: (month: string) => `Recurring themes · ${month}`,
   notice:
     "These prompts are written by MPK for practice. They are not real exam questions, and nothing here comes from an official exam.",
@@ -20,7 +20,7 @@ const en = {
 const fr: typeof en = {
   title: "Thèmes récurrents du TEF et du TCF Canada",
   metaDescription:
-    "Les thèmes qui reviennent dans la préparation au TEF Canada et au TCF Canada, avec des expressions utiles et des sujets d’entraînement originaux. Mis à jour chaque mois.",
+    "Préparez le TEF Canada et le TCF Canada avec des expressions utiles et des sujets originaux d’expression orale et écrite classés par thème.",
   eyebrow: (month: string) => `Thèmes récurrents · ${month}`,
   notice:
     "Ces sujets sont rédigés par MPK pour l’entraînement. Ce ne sont pas de vrais sujets d’examen, et rien ici ne provient d’un examen officiel.",

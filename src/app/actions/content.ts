@@ -16,6 +16,7 @@ import {
 } from "@/lib/server/content";
 import { logServerError } from "@/lib/server/diagnostics";
 import { getLearnerAccess } from "@/lib/supabase/learner";
+import { classifySessionError } from "@/lib/supabase/session-error";
 import type { AnswerFeedback, DiagnosticResult } from "@/types/domain";
 
 type Failure = {
@@ -46,16 +47,14 @@ async function fail(
   return { ok: false, reason, message, reference };
 }
 
-function isUnauthenticated(error: unknown) {
-  const message = error instanceof Error ? error.message.toLowerCase() : "";
-  return message.includes("unauthorized") || message.includes("jwt expired");
-}
-
 async function access(operation: string) {
   try {
     return { ok: true as const, ...(await getLearnerAccess()) };
   } catch (error) {
-    return isUnauthenticated(error)
+    const sessionError = classifySessionError(error);
+    if (sessionError === "invalid_jwt")
+      logServerError("Learner token rejected", error, { operation });
+    return sessionError
       ? fail("unauthenticated")
       : fail("unavailable", error, operation);
   }
