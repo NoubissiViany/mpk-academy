@@ -64,6 +64,8 @@ const experienceOptions: FrenchExperience[] = [
   "I'm not sure",
 ];
 
+const isMobileLayout = () => window.matchMedia?.("(width < 40rem)").matches;
+
 function ChoiceGroup<T extends string>({
   legend,
   name,
@@ -213,8 +215,13 @@ function DiagnosticExperience({
     (item) => item.correct,
   ).length;
   useEffect(() => {
-    if (stage === "questions")
-      questionCard.current?.querySelector("h2")?.focus();
+    const card = questionCard.current;
+    if (stage !== "questions" || !card) return;
+    const mobile = isMobileLayout();
+    card.querySelector("h2")?.focus({ preventScroll: mobile });
+    // Passages and audio appear above the heading. The page's scroll padding
+    // leaves the start of the card just below the sticky header.
+    if (mobile) card.scrollIntoView({ block: "start", behavior: "instant" });
   }, [stage, index]);
   const writingSample = {
     version: diagnosticWritingVersion,
@@ -242,7 +249,8 @@ function DiagnosticExperience({
     if (checking.checking) return;
     if (draft)
       recovery.change({ ...draft, stage: nextStage, index: nextIndex });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (nextStage !== "questions" || !isMobileLayout())
+      window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const start = () => {
     if (!intakeComplete) return;
@@ -251,7 +259,7 @@ function DiagnosticExperience({
       stage: "questions",
     });
     trackFunnelStep("diagnostic_started");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!isMobileLayout()) window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const answer = (value: string) => {
     if (draft && !checking.checking && !draft.checkedAnswers?.[question.id])
