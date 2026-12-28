@@ -54,8 +54,8 @@ export const themeIssues: ThemeIssue[] = [
   {
     month: "2026-10",
     intro: {
-      fr: "Ce mois-ci : six thèmes qui reviennent sans cesse dans la préparation au TEF Canada et au TCF Canada, avec des expressions utiles et des sujets d’entraînement rédigés par MPK. Choisissez un sujet, chronométrez-vous, puis comparez votre réponse aux conseils de la tâche.",
-      en: "This month: six themes that keep coming back in TEF Canada and TCF Canada preparation, with useful French expressions and practice prompts written by MPK. Pick a prompt, time yourself, then check your answer against the task's guidance.",
+      fr: "Explorez six thèmes fréquents dans la préparation au TEF Canada et au TCF Canada. Pour chaque thème, vous trouverez des expressions utiles et des sujets d’entraînement rédigés par MPK. Choisissez un sujet, chronométrez-vous, puis comparez votre réponse aux conseils de la tâche.",
+      en: "Explore six common themes in TEF Canada and TCF Canada preparation. Each includes useful French expressions and practice prompts written by MPK. Pick a prompt, time yourself, then check your answer against the task's guidance.",
     },
     themes: [
       {

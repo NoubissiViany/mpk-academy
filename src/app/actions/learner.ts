@@ -10,8 +10,13 @@ import {
   isDiagnosticWritingSample,
   diagnosticWritingVersion,
 } from "@/lib/domain/diagnostic-writing";
-import { getErrorDetails, logServerError } from "@/lib/server/diagnostics";
+import {
+  createErrorReference,
+  getErrorDetails,
+  logServerError,
+} from "@/lib/server/diagnostics";
 import { getLearnerSnapshot, requireUserId } from "@/lib/supabase/learner";
+import { classifySessionError } from "@/lib/supabase/session-error";
 import type {
   AppState,
   DiagnosticResult,
@@ -146,40 +151,21 @@ async function invalidSubmission(
   };
 }
 
-function errorFields(error: unknown) {
-  if (error instanceof Error)
-    return { code: undefined, message: error.message };
-  if (!error || typeof error !== "object")
-    return { code: undefined, message: "" };
-  const candidate = error as { code?: unknown; message?: unknown };
-  return {
-    code: typeof candidate.code === "string" ? candidate.code : undefined,
-    message: typeof candidate.message === "string" ? candidate.message : "",
-  };
-}
-
 async function failure(
   operation: string,
   error: unknown,
-): Promise<MutationFailure> {
-  const { code, message } = errorFields(error);
-  const normalizedMessage = message.toLowerCase();
-  const unauthenticated =
-    normalizedMessage === "unauthorized" ||
-    normalizedMessage.includes("authentication required") ||
-    normalizedMessage.includes("jwt expired") ||
-    code === "PGRST301";
-  const reason: MutationFailureReason = unauthenticated
+  event = "Learner mutation failed",
+): Promise<DiagnosticMutationFailure> {
+  const { code } = getErrorDetails(error);
+  const reason: MutationFailureReason = classifySessionError(error)
     ? "unauthenticated"
     : code === "22023"
       ? "invalid_submission"
       : code === "23505"
         ? "conflict"
         : "unavailable";
-  const reference = logServerError("Learner mutation failed", error, {
-    operation,
-    reason,
-  });
+  // Failed writes need traceable references, including after a session ends.
+  const reference = logServerError(event, error, { operation, reason });
   return {
     ok: false,
     reason,
@@ -188,34 +174,11 @@ async function failure(
   };
 }
 
-async function diagnosticFailure(
+function diagnosticFailure(
   operation: "persist_assessment" | "load_assessment_result",
   error: unknown,
-): Promise<DiagnosticMutationFailure> {
-  const { code, message } = errorFields(error);
-  const normalizedMessage = message.toLowerCase();
-  const unauthenticated =
-    normalizedMessage === "unauthorized" ||
-    normalizedMessage.includes("authentication required") ||
-    normalizedMessage.includes("jwt expired") ||
-    code === "PGRST301";
-  const reason: MutationFailureReason = unauthenticated
-    ? "unauthenticated"
-    : code === "22023"
-      ? "invalid_submission"
-      : code === "23505"
-        ? "conflict"
-        : "unavailable";
-  const reference = logServerError("Diagnostic submission failed", error, {
-    operation,
-    reason,
-  });
-  return {
-    ok: false,
-    reason,
-    message: (await actionMessages()).mutation[reason],
-    reference,
-  };
+) {
+  return failure(operation, error, "Diagnostic submission failed");
 }
 
 export async function getLearnerSnapshotAction(): Promise<SnapshotActionResult> {
@@ -225,24 +188,25 @@ export async function getLearnerSnapshotAction(): Promise<SnapshotActionResult> 
     // Prerendering reads cookies by throwing; that is not an outage to log.
     unstable_rethrow(error);
     const { code } = getErrorDetails(error);
+    const sessionError = classifySessionError(error);
     const message = error instanceof Error ? error.message.toLowerCase() : "";
-    const reason: SnapshotFailureReason =
-      message.includes("unauthorized") ||
-      message.includes("authentication required") ||
-      message.includes("jwt expired") ||
-      code === "PGRST301"
-        ? "unauthenticated"
-        : message.includes("learner profile") || code === "PGRST116"
-          ? "profile_unavailable"
-          : "service_unavailable";
+    const reason: SnapshotFailureReason = sessionError
+      ? "unauthenticated"
+      : message.includes("learner profile") || code === "PGRST116"
+        ? "profile_unavailable"
+        : "service_unavailable";
     // Signing out is routine, not an error worth a durable log entry.
     const reference =
-      reason === "unauthenticated"
-        ? crypto.randomUUID()
-        : logServerError("Learner snapshot failed", error, {
-            operation: "load_learner_snapshot",
-            reason,
-          });
+      sessionError === "signed_out"
+        ? createErrorReference()
+        : logServerError(
+            sessionError ? "Learner token rejected" : "Learner snapshot failed",
+            error,
+            {
+              operation: "load_learner_snapshot",
+              reason,
+            },
+          );
     return {
       ok: false,
       reason,

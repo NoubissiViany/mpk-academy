@@ -72,6 +72,97 @@ describe("learner action failures", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it.each([
+    Object.assign(new Error("Invalid refresh token"), {
+      name: "AuthApiError",
+      code: "refresh_token_not_found",
+      status: 400,
+    }),
+    { code: "refresh_token_already_used" },
+    { code: "session_not_found" },
+    { code: "session_expired" },
+    { name: "AuthSessionMissingError", status: 400 },
+    { code: "PGRST303", message: "JWT expired" },
+    new Error("Unauthorized"),
+  ])("treats ended sessions as a routine sign-out (%o)", async (error) => {
+    mocks.getSnapshot.mockRejectedValue(error);
+    await expect(getLearnerSnapshotAction()).resolves.toMatchObject({
+      ok: false,
+      reason: "unauthenticated",
+      message: "Your session has expired. Sign in again.",
+      reference: expect.any(String),
+    });
+    expect(console.error).not.toHaveBeenCalled();
+    expect(mocks.getSnapshot).toHaveBeenCalledOnce();
+  });
+
+  it.each(["PGRST301", "PGRST303"])(
+    "keeps a sanitized diagnostic for unexpected %s token rejections",
+    async (code) => {
+      mocks.getSnapshot.mockRejectedValue({ code, message: "private detail" });
+      await expect(getLearnerSnapshotAction()).resolves.toMatchObject({
+        ok: false,
+        reason: "unauthenticated",
+      });
+      expect(console.error).toHaveBeenCalledWith(
+        "Learner token rejected",
+        expect.objectContaining({ code, reason: "unauthenticated" }),
+      );
+      expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
+        "private detail",
+      );
+    },
+  );
+
+  it.each([
+    new Error("fetch failed"),
+    { status: 503, message: "Authentication required" },
+    { status: 400, code: "unexpected_failure" },
+    { code: "42501", message: "permission denied" },
+  ])("keeps genuine snapshot errors retryable (%o)", async (error) => {
+    mocks.getSnapshot.mockRejectedValue(error);
+    await expect(getLearnerSnapshotAction()).resolves.toMatchObject({
+      ok: false,
+      reason: "service_unavailable",
+      reference: expect.any(String),
+    });
+    expect(console.error).toHaveBeenCalledWith(
+      "Learner snapshot failed",
+      expect.objectContaining({ reason: "service_unavailable" }),
+    );
+  });
+
+  it("recognizes AuthApiError codes before attempting a write", async () => {
+    mocks.requireUser.mockRejectedValue(
+      Object.assign(new Error("Invalid refresh token"), {
+        code: "refresh_token_not_found",
+      }),
+    );
+    await expect(submitDiagnosticAction(submission)).resolves.toMatchObject({
+      ok: false,
+      reason: "unauthenticated",
+    });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("does not replay a guest claim when the subsequent snapshot rejects the token", async () => {
+    mocks.rpc.mockResolvedValue({
+      data: { id: submission.submissionId },
+      error: null,
+    });
+    mocks.getSnapshot.mockRejectedValue({ code: "PGRST303" });
+    const guest = {
+      ...submission,
+      id: submission.submissionId,
+    } as unknown as GuestAssessmentSession;
+    await expect(claimGuestAssessmentAction(guest)).resolves.toMatchObject({
+      ok: false,
+      reason: "unauthenticated",
+    });
+    expect(mocks.rpc).toHaveBeenCalledOnce();
+    expect(mocks.getSnapshot).toHaveBeenCalledOnce();
+  });
+
   it("retains guided metadata in authenticated submissions and guest claims", async () => {
     mocks.rpc.mockResolvedValue({ data: authoritativeResult, error: null });
     const guided = {

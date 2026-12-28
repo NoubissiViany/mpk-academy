@@ -118,6 +118,36 @@ for (const locale of ["en", "fr"] as const) {
       key,
     );
     expect(Object.keys(checked)).toHaveLength(1);
+    if (isMobile) {
+      const viewport = page.viewportSize()!;
+      const heading = page.getByRole("heading", { level: 2 });
+      // Reviewed questions repeat the competency below the feedback.
+      const cardStart = page
+        .getByText(t.diagnostic.question.competency(""))
+        .first();
+      const expectQuestionAtTop = async () => {
+        await expect(heading).toBeFocused();
+        const banner = await page.getByRole("banner").boundingBox();
+        const top = (await cardStart.boundingBox())!.y;
+        const gap = top - (banner!.y + banner!.height);
+        expect(gap).toBeGreaterThanOrEqual(0);
+        expect(gap).toBeLessThan(48);
+      };
+      for (const width of [320, 360, 390, 430]) {
+        await page.setViewportSize({ ...viewport, width });
+        await page
+          .getByRole("button", { name: t.assessment.continue, exact: true })
+          .click();
+        await expect(heading).not.toHaveText(question!);
+        await expectQuestionAtTop();
+        await page
+          .getByRole("button", { name: t.common.previous, exact: true })
+          .click();
+        await expect(heading).toHaveText(question!);
+        await expectQuestionAtTop();
+      }
+      await page.setViewportSize(viewport);
+    }
     await page
       .getByRole("button", { name: t.assessment.continue, exact: true })
       .click();

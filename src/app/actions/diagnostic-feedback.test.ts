@@ -14,7 +14,26 @@ vi.mock("@/lib/server/diagnostics", () => ({
   logServerError: () => "test-reference",
 }));
 
-import { checkDiagnosticAnswersAction } from "./content";
+import {
+  checkDiagnosticAnswersAction,
+  checkPracticeAnswerAction,
+} from "./content";
+
+describe("protected practice feedback", () => {
+  it.each([
+    [{ code: "PGRST303" }, "unauthenticated"],
+    [{ code: "refresh_token_not_found" }, "unauthenticated"],
+    [new Error("fetch failed"), "unavailable"],
+  ])("handles access failures (%o)", async (error, reason) => {
+    mocks.access.mockRejectedValueOnce(error);
+    await expect(
+      checkPracticeAnswerAction("question", "answer"),
+    ).resolves.toMatchObject({
+      ok: false,
+      reason,
+    });
+  });
+});
 
 describe("public diagnostic checking", () => {
   beforeEach(() => {

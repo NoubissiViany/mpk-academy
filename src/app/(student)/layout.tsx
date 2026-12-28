@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLearnerSnapshotAction } from "@/app/actions/learner";
@@ -14,7 +15,10 @@ export default async function StudentLayout({
   children: React.ReactNode;
 }) {
   const result = await getLearnerSnapshotAction();
-  if (!result.ok && result.reason === "unauthenticated") redirect("/login");
+  if (!result.ok && result.reason === "unauthenticated") {
+    const next = (await headers()).get("x-mpk-learner-path");
+    redirect(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
+  }
 
   if (!result.ok) {
     const copy = (await getMessages()).account.layoutError;

@@ -8,6 +8,7 @@ import { createEmptyExamProfile } from "@/lib/domain/exam-progress";
 import type { PracticeAnswerRecord } from "@/lib/domain/practice-selection";
 import { logServerError } from "@/lib/server/diagnostics";
 import { createClient } from "@/lib/supabase/server";
+import { classifySessionError } from "@/lib/supabase/session-error";
 import type {
   Activity,
   AppState,
@@ -251,12 +252,12 @@ async function loadLearnerSnapshot(): Promise<AppState> {
       .limit(500),
   ]);
 
-  if (
-    profileResponse.error ||
-    goalResponse.error ||
-    !profileResponse.data ||
-    !goalResponse.data
-  )
+  // Preserve the original error, including token rejection details. A failed
+  // query is different from a missing learner profile.
+  for (const { error } of [profileResponse, goalResponse]) {
+    if (error && error.code !== "PGRST116") throw error;
+  }
+  if (!profileResponse.data || !goalResponse.data)
     throw Object.assign(new Error("Learner profile is unavailable."), {
       code: profileResponse.error?.code ?? goalResponse.error?.code,
       status: profileResponse.error
@@ -280,6 +281,7 @@ async function loadLearnerSnapshot(): Promise<AppState> {
   // The review queue is an aid, not a requirement: without it (for example
   // before its migration reaches a project) learners still get their pages.
   if (recentPracticeResponse.error) throw recentPracticeResponse.error;
+  if (classifySessionError(reviewsResponse.error)) throw reviewsResponse.error;
   if (reviewsResponse.error)
     logServerError("Review queue unavailable", reviewsResponse.error);
 
@@ -310,6 +312,14 @@ async function loadLearnerSnapshot(): Promise<AppState> {
           .single()
       : Promise.resolve({ data: null, error: null }),
   ]);
+
+  for (const { error } of [
+    diagnosticResultResponse,
+    diagnosticAnswersResponse,
+    mockResultResponse,
+  ]) {
+    if (classifySessionError(error)) throw error;
+  }
 
   const profile = profileResponse.data;
   const goal = goalResponse.data;
